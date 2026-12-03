@@ -1,57 +1,39 @@
-# Consent regression checks
+# Regression checks
 
-Run `npm ci`, `npx playwright install chromium`, then `npm test`. The test runner
-builds the site and starts Vite preview. There was no test or lint command before
-this change.
+Run `npm ci`, `npx playwright install chromium`, then `npm test`.
+The Playwright configuration builds the site and starts Vite preview.
+To use an installed browser, set `PLAYWRIGHT_CHANNEL=chrome` or `msedge`.
+To use an already running local preview, set `CONSENT_PREVIEW_URL` to its origin;
+build the site before testing. This also avoids Windows process-tree shutdown
+issues with a runner-managed npm server.
 
-To use an installed Chrome browser, set `PLAYWRIGHT_CHANNEL=chrome`. To test an
-already running production preview, set `CONSENT_PREVIEW_URL` to its origin;
-build and start that preview first. This also avoids Windows process-tree
-shutdown issues with a runner-managed npm server.
+Booking, analytics and SEO tests serve local `dist` files under the mocked
+production origin `https://hypnomarck.se`. Booking API responses are intercepted;
+unhandled writes and external requests are blocked. Consent tests similarly
+serve the local preview under `https://www.hypnomarck.se` and mock third-party
+responses. No real mail or analytics are sent.
 
-The tests serve the built files under `https://www.hypnomarck.se` inside an
-isolated browser context. Google and EmbedSocial responses are mocked and all
-other third-party requests are blocked. Cookie domain/path handling is performed
-by Chromium, not a simulated cookie jar. No test analytics are sent.
+The current booking contract is required name and email plus optional preferred
+times. Tests cover permanent `/boka` direct entry and refresh, QR query strings,
+return navigation, normal booking links, modal focus and Escape, validation,
+API failure/retry, and consent-aware fixed booking events without form values.
+Metadata tests cover every prerendered public page with JavaScript disabled,
+unique titles and content, descriptions, canonicals, and subsequent React
+navigation without duplicate metadata.
 
-Coverage includes fresh and saved denial, legacy-cookie removal, host/domain
-and path cookies, acceptance and withdrawal, re-acceptance, blocked storage,
-a pending Google download, cross-tab revocation, fallback cards, and preservation
-of the YouTube privacy-enhanced hostname.
+`public/consent.js` initializes before React. Saved choices are JSON records
+containing `version`, `choice` and `updatedAt`; the current version is
+`2026-12-03`, valid for at most 180 days. Legacy grants are not reused. Consent
+coverage includes expiry, denial, withdrawal, re-acceptance, storage failures,
+cookie domain/path removal and cross-tab changes. Google loads only after
+statistics consent; advertising consent stays denied. YouTube is a separate,
+per-playback choice, and Instagram is an ordinary link.
 
-## Implementation notes
+Run `npm run test:booking-api` for the isolated server contract tests with mocked
+Resend. Consent-core Node tests also run without a browser. Use `npx playwright
+test --list` to check browser-test imports and collection without launching one.
 
-`public/consent.js` initializes synchronously from `index.html` before React.
-It owns persistence, the Google consent queue, cookie removal, and subscriptions.
-React uses `useSyncExternalStore` to avoid a separate localStorage/state/event
-implementation in each component. The Vercel rewrite explicitly excludes the
-bootstrap script.
-
-Google now uses basic consent loading: the tag itself is requested only after
-an explicit or previously saved grant. This removes pre-consent cookieless GA
-pings as well as preventing GA cookies. Advertising consent remains denied.
-
-Withdrawal disables Google collection, queues denied consent, expires visible
-`_ga` and `_ga_*` cookies across host and ancestor-domain scopes and the current
-ancestor paths, then reloads any document that started an external service.
-The next denied document also removes legacy cookies before loading React.
-This site's Google cookies were observed at `.hypnomarck.se`, path `/`.
-JavaScript cannot enumerate cookie attributes or delete another host's host-only
-cookies, HttpOnly cookies, or third-party cookies. These are not the observed GA4
-cookies addressed by this change.
-
-localStorage remains the normal source (`cookieConsent`: `granted` / `denied`).
-sessionStorage is a fallback if writing localStorage fails. Reads fail closed.
-If both storage mechanisms reject writes while still exposing an old grant,
-the page stays denied in memory instead of reloading into that stale grant;
-full third-party script teardown cannot be guaranteed in that exceptional case.
-
-## Copy follow-up (not changed)
-
-The Swedish banner currently describes only optional statistics cookies, while
-the same choice also enables Instagram content through EmbedSocial. The banner
-and associated privacy information should describe both services/purposes and
-explain that rejection leaves replacement cards. Consider separate controls for
-statistics and external content in a later UX change. Do not imply that a denied
-visit makes no third-party connections at all: YouTube remains embedded using
-`youtube-nocookie.com`.
+In this Windows session the headless Edge process was blocked before page load
+by the named-pipe/elevator launch failure. Browser tests were updated and
+collected, but have not been reported as executed successfully. Separate manual
+browser checks do not replace the automated suite.

@@ -3,6 +3,13 @@
  * Nyckelorden är vägledande; skriv naturligt i beskrivningarna.
  */
 export const PAGE_SEO = {
+  session: {path:'/sa-gar-en-session-till',title:'Så går en hypnoterapisession till | Hypnomarck',description:'Så går en session med Johannes Stenmarck till. Läs om sessionens fyra delar och paketets fyra sessioner, med ett gemensamt mål och uppföljning.'},
+  coaching: {path:'/coaching',title:'Coaching och mental träning | Johannes Stenmarck',description:'Utforska invanda mönster och det du vill ge mer plats åt. Coaching och mental träning med Johannes Stenmarck.'},
+  how: {path:'/sa-gar-det-till',title:'Så går våra möten till | Hypnomarck',description:'Från en gratis konsultation till individuella sessioner, egen övning och uppföljning. Så arbetar Johannes Stenmarck.'},
+  prices: {path:'/priser',title:'Sessioner och priser | Hypnomarck',description:'Kostnadsfri konsultation på 30 minuter. Enskild session 2 500 kr eller Transformationsprogram 10 000 kr, inklusive moms. Se innehåll och uppföljning.'},
+  questions: {path:'/fragor',title:'Vanliga frågor om våra möten | Hypnomarck',description:'Svar om hypnos, konsultation, egna val och möten online med Johannes Stenmarck.'},
+  contact: {path:'/kontakt',title:'Kontakt och gratis konsultation | Hypnomarck',description:'Kontakta Johannes Stenmarck. Kostnadsfri konsultation, e-post och tider. Hypnoterapi och coaching.'},
+  privacy: {path:'/integritet',title:'Integritetspolicy och cookies | Hypnomarck',description:'Så hanterar Johannes Stenmarck dina kontaktuppgifter, bokningsförfrågningar, cookies och valfri statistik. Läs om dina rättigheter.'},
   scenskrack: {
     path: "/scenskrack",
     title: "Scenskräck – våga uttrycka dig och ta plats | Hypnomarck",
@@ -22,23 +29,23 @@ export const PAGE_SEO = {
     path: "/",
     title: "Hypnoterapi online | Johannes Stenmarck – Hypnomarck",
     description:
-      "Hypnoterapi och förändringscoaching online med Johannes Stenmarck, certifierad i Trancemorf Hypnoterapi. Utforska självkänsla och inre mönster. Boka gratis konsultation.",
+      "Hypnoterapi, coaching och mental träning med Johannes Stenmarck. Utforska invanda mönster och nya perspektiv. Börja med en gratis konsultation.",
     keywords:
       "hypnoterapeut Stockholm, hypnos Stockholm, hypnoterapi, hypnos terapi, ångest hypnos, sömn hypnos, coach Stockholm, gratis hypnos, Johannes Stenmarck, Hypnomarck"
   },
   omHypnos: {
     path: "/om-hypnos",
-    title: "Vad är hypnos? Forskning och hypnoterapi online | Hypnomarck",
+    title: "Det vi kan arbeta med i hypnoterapi | Hypnomarck",
     description:
-      "Vad är hypnos och hur går hypnoterapi online till? Läs om forskningsläget, vanliga frågor, sessioner och Johannes Stenmarcks arbetssätt.",
+      "Relationer, självtvivel, scenskräck och prestationskrav. Känn igen situationer och mönster som du kan utforska med Johannes Stenmarck i hypnoterapi och coaching.",
     keywords:
-      "vad är hypnos, hypnos vetenskap, hypnoterapi hur funkar det, hypnos historia, hypnos missförstånd, hypnos online, Hypnomarck"
+      "hypnoterapi relationer, självtvivel, scenskräck, prestationsångest, perfektionism, hypnos online, Hypnomarck"
   },
   omMig: {
     path: "/om-mig",
-    title: "Johannes Stenmarck | Certifierad hypnoterapeut – Hypnomarck",
+    title: "Johannes Stenmarck – Hypnoterapeut och Coach | Hypnomarck",
     description:
-      "Lär känna Johannes Stenmarck, certifierad i Trancemorf Hypnoterapi av Dan och Sara Ahtola på Ahtola Vision. Privatpersoner online och företagsuppdrag på arbetsplatsen.",
+      "Lär känna Johannes Stenmarck. Hans egen väg från rädsla och starka reaktioner till mer utrymme i relationer, och hur han möter dig som hypnoterapeut och coach.",
     keywords:
       "Johannes Stenmarck hypnoterapeut, hypnoterapeut om mig, hypnos coach Stockholm, Hypnomarck"
   },

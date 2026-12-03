@@ -8,7 +8,9 @@
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "playwright test",
-    "test:seo": "node scripts/check-seo.mjs"
+    "test:seo": "node scripts/check-seo.mjs",
+    "test:booking-api": "node --experimental-vm-modules --test tests/booking-api.node.mjs",
+    "test:consent-core": "node --test tests/consent.node.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
