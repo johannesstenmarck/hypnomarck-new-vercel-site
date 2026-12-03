@@ -1,10 +1,10 @@
 import { Routes, Route } from "react-router-dom";
 import SiteShell from "./components/SiteShell.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import OmHypnosPage from "./pages/OmHypnosPage.jsx";
-import OmMigPage from "./pages/OmMigPage.jsx";
+import HypnosisSessionPage from "./pages/HypnosisSessionPage.jsx";
+import PrivacyPage from './pages/PrivacyPage.jsx';
 import CookieConsent from "./components/CookieConsent.jsx";
-import OnlinePage from "./pages/OnlinePage.jsx";
+import { AboutPage, HypnosisPage, CoachingPage, HowPage, PricesPage, QuestionsPage, ContactPage } from './pages/EditorialPages.jsx';
 import ProkrastineringFreezePage from "./pages/ProkrastineringFreezePage.jsx";
 
 import EmetofobiPage from "./pages/EmetofobiPage.jsx";
@@ -16,14 +16,21 @@ export default function App() {
     <>
       <Routes>
         <Route path="/" element={<SiteShell />}>
-          <Route path="emetofobi" element={<EmetofobiPage />} />
-          <Route path="scenskrack" element={<ScenskrackPage />} />
+          <Route path="emetofobi" element={<div className="legacy-page"><EmetofobiPage /></div>} />
+          <Route path="scenskrack" element={<div className="legacy-page"><ScenskrackPage /></div>} />
           <Route index element={<HomePage />} />
           <Route path="boka" element={<HomePage />} />
-          <Route path="om-hypnos" element={<OmHypnosPage />} />
-          <Route path="om-mig" element={<OmMigPage />} />
-          <Route path="hypnoterapi-online" element={<OnlinePage />} />
-          <Route path="prokrastinering-sjalvtvivel-freeze" element={<ProkrastineringFreezePage />} />
+          <Route path="om-hypnos" element={<HypnosisPage />} />
+          <Route path="sa-gar-en-session-till" element={<HypnosisSessionPage />} />
+          <Route path="om-mig" element={<AboutPage />} />
+          <Route path="hypnoterapi-online" element={<HowPage online />} />
+          <Route path="sa-gar-det-till" element={<HowPage />} />
+          <Route path="coaching" element={<CoachingPage />} />
+          <Route path="priser" element={<PricesPage />} />
+          <Route path="fragor" element={<QuestionsPage />} />
+          <Route path="kontakt" element={<ContactPage />} />
+          <Route path="integritet" element={<PrivacyPage />} />
+          <Route path="prokrastinering-sjalvtvivel-freeze" element={<div className="legacy-page"><ProkrastineringFreezePage /></div>} />
         </Route>
       </Routes>
 

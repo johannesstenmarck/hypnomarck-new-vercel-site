@@ -17,15 +17,20 @@ export default function CookieConsent() {
     setSettingsOpen(false);
   };
 
-  if (!showBanner) return null;
+  if (!showBanner) return (
+    <button type="button" className="cookie-settings-trigger" onClick={() => setSettingsOpen(true)}>
+      Cookieval
+    </button>
+  );
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
+    <div className="cookie-banner fixed bottom-0 left-0 right-0 z-50 p-4" role="region" aria-label="Cookieval för statistik">
       <div className="mx-auto max-w-4xl rounded-lg bg-white p-5 shadow-xl">
         <p className="mb-4 text-sm text-gray-700">
           Vi använder valfria statistikcookies för att förstå hur
           webbplatsen används och förbättra den. Du kan godkänna eller neka
-          statistikcookies.
+          statistikcookies. Ditt val gäller i 180 dagar och kan ändras via Cookieval. {" "}
+          <a href="/integritet#cookies" className="underline">Läs om cookies och statistik</a>.
         </p>
 
         <div className="flex flex-wrap gap-3">
