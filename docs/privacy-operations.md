@@ -24,7 +24,17 @@ Webbpolicyn gäller webbplatsen och den första kontakten. Innan eventuella kän
 
 ## Drift
 
-Målet är en lösning utan ny månadskostnad. Användaren har valt Netlify Free för webbdrift och formulärets serverfunktion, med samma domän, GitHub-repository och permanenta adress /boka. Konfigurationen av det nya gratisdriftkontot är godkänd; kontots faktiska inställningar, tillämpliga villkor och färdiga deployment ska bekräftas i publiceringssteget. Den offentliga integritetstexten är förberedd för denna lösning men ska inte publiceras som beskrivning av en drift som fortfarande sker hos Vercel. Ingen betald hostingplan ska aktiveras.
+Målet är en lösning utan ny månadskostnad. Användaren har valt Netlify Free för webbdrift och formulärets serverfunktion, med samma domän, GitHub-repository och permanenta adress /boka. Det nya projektet är skapat på Free. Ett färdigt bygge, fungerande serverfunktion och kopplingen till den egna domänen återstår att bekräfta i publiceringssteget. Den offentliga integritetstexten är förberedd för denna lösning men ska inte publiceras som beskrivning av en drift som fortfarande sker hos Vercel. Ingen betald hostingplan ska aktiveras.
+
+### Faktisk Netlify-konfiguration den 3 december 2026
+
+Projektets app-ID är `3ab9e2a2-8e7b-4f5d-a19c-08df183f29fb`, och dess tilldelade adress är `hypnomarck-new-vercel-site.netlify.app`. Samma GitHub-repository används. Netlifys produktionsbranch är `codex/launch-privacy-2026-12-03`; en ny commit på den branchen utlöser därför ett nytt Git-bygge. Det innebär ingen ändring av repositoryts main-branch eller domänens DNS-poster.
+
+Den befintliga `RESEND_API_KEY` har kopierats direkt från den skyddade Vercel-konfigurationen till Netlifys skyddade serverkonfiguration och markerats som Secret. Nyckelvärdet ska aldrig dokumenteras här, skrivas i loggar eller ingå i repositoryt. De två offentliga adressinställningarna är `RESEND_FROM = Hypnomarck <info@hypnomarck.se>` och `BOOKING_NOTIFY_EMAIL = info@hypnomarck.se`. Även dessa två variabler är markerade som Secret i Netlify.
+
+Det första bygget, `6b117bb919251ef48f28ee70`, stoppades av secretscanningen eftersom de offentliga adressvärdena också förekommer i webbplatsens innehåll. Ett avgränsat undantag har därför lagts i Netlifys miljökonfiguration: `SECRETS_SCAN_OMIT_KEYS = BOOKING_NOTIFY_EMAIL,RESEND_FROM`. Undantaget omfattar enbart dessa offentliga adressinställningar. `RESEND_API_KEY` är inte undantagen, och secretscanningen är inte globalt avstängd.
+
+Åtgärden är konfigurerad men ännu inte verifierad i ett nytt bygge. Det första bygget publicerades inte. Nästa Git-bygge ska kontrolleras för lyckad secretscanning, korrekt registrering av serverfunktionens sökväg och rate-limit samt färdig publicering före domänbytet.
 
 Den 3 december kontrollerades det befintliga Loopia-kontot: abonnemanget är E-post med 25 GB e-postutrymme, fem e-postadresser och LoopiaDNS. Kundzonen anger att hemsida kräver uppgradering. Befintligt konto kan därför inte användas som ett webbhotell utan en abonnemangsändring. Ingen sådan ändring har beställts.
 
