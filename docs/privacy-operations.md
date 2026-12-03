@@ -24,7 +24,7 @@ Webbpolicyn gäller webbplatsen och den första kontakten. Innan eventuella kän
 
 ## Drift
 
-Vercel Pro krävs för den planerade kommersiella publiceringen och dess biträdesvillkor. Resends och Loopias biträdesvillkor ingår enligt deras publicerade standardvillkor. Formulärets server spärrar preview-miljöer, okända datafält och anrop från främmande ursprung. Webbsidan använder lokalhostade typsnitt/porträtt, aktivt vald YouTube och samtyckesstyrd statistik. Håll åtkomst till drift- och e-postkonton begränsad och behåll befintlig flerfaktorsinloggning.
+Användaren har avböjt Pro och valt att behålla Hobby. Ingen uppgradering har köpts. Koden använder inga Pro-funktioner. Hobby-villkorens omfattning för företagssidan och biträdesavtalets tillämpning har inte kunnat bekräftas; detta är en kvarstående avtalsfråga, inte en kodbegränsning. Integritetstexten får inte påstå att Pro-villkoren gäller för Hobby. Resends och Loopias biträdesvillkor ingår enligt deras publicerade standardvillkor. Formulärets server spärrar preview-miljöer, okända datafält och anrop från främmande ursprung. Webbsidan använder lokalhostade typsnitt/porträtt, aktivt vald YouTube och samtyckesstyrd statistik. Håll åtkomst till drift- och e-postkonton begränsad och behåll befintlig flerfaktorsinloggning.
 
 ## Underlag
 
