@@ -2,19 +2,23 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
+import { Resend as InstalledResend } from 'resend';
 
 const source = await readFile(new URL('../api/send-booking.js', import.meta.url), 'utf8');
+const netlifySource = await readFile(new URL('../netlify/functions/send-booking.mjs', import.meta.url), 'utf8');
 
-async function isolatedHandler({ env = {}, deliver } = {}) {
+async function isolatedHandler({ env = {}, deliver, timeoutSignal } = {}) {
   const sent = [];
+  const mailOptions = [];
   let clients = 0;
-  const context = createContext({ URL, process: { env: { RESEND_API_KEY: 'isolated-test-key', VERCEL_ENV: 'production', ...env } } });
+  const context = createContext({ URL, Headers, Response, TextDecoder, setTimeout, clearTimeout, AbortSignal: { timeout: timeoutSignal || (milliseconds => AbortSignal.timeout(milliseconds)) }, process: { env: { RESEND_API_KEY: 'isolated-test-key', VERCEL_ENV: 'production', ...env } } });
   const resend = new SyntheticModule(['Resend'], function () {
     this.setExport('Resend', class {
       constructor() { clients += 1; }
-      emails = { send: async message => {
+      emails = { send: async (message, options) => {
         sent.push(message);
-        return deliver ? deliver(message) : { data: { id: 'isolated-test' }, error: null };
+        mailOptions.push(options);
+        return deliver ? deliver(message, options) : { data: { id: 'isolated-test' }, error: null };
       } };
     });
   }, { context });
@@ -24,7 +28,13 @@ async function isolatedHandler({ env = {}, deliver } = {}) {
     return resend;
   });
   await module.evaluate();
-  return { handler: module.namespace.default, sent, clients: () => clients };
+  const netlifyModule = new SourceTextModule(netlifySource, { context });
+  await netlifyModule.link(specifier => {
+    assert.equal(specifier, '../../api/send-booking.js');
+    return module;
+  });
+  await netlifyModule.evaluate();
+  return { handler: module.namespace.default, netlifyHandler: netlifyModule.namespace.default, sent, mailOptions, clients: () => clients };
 }
 
 function response() {
@@ -37,7 +47,8 @@ function response() {
   };
 }
 
-const validContact = { name: 'Testperson', email: 'preview@example.com' };
+const operationId = 'c0dedd00-69a9-4b9d-a47c-fd2620614675';
+const validContact = { name: 'Testperson', email: 'preview@example.com', operationId };
 function request(body = validContact, overrides = {}) {
   return {
     method: 'POST', body,
@@ -57,6 +68,7 @@ test('minimal name and email contact is accepted without optional fields', async
   const res = await invoke(isolated);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.ok, true);
+  assert.equal(res.body.receiptSent, true);
   assert.equal(res.headers['Cache-Control'], 'no-store');
   assert.equal(isolated.sent.length, 2);
   assert.equal(isolated.sent[0].replyTo, validContact.email);
@@ -66,7 +78,7 @@ test('minimal name and email contact is accepted without optional fields', async
 
 test('admin receives only trimmed contact fields; receipt never echoes submitted content', async () => {
   const isolated = await isolatedHandler();
-  const body = { name: ' <b>Lin & Ada</b> ', email: ' lin+test@example.com ', preferredTimes: ' tisdag 16:45 ' };
+  const body = { name: ' <b>Lin & Ada</b> ', email: ' lin+test@example.com ', preferredTimes: ' tisdag 16:45 ', operationId };
   const res = await invoke(isolated, request(JSON.stringify(body)));
   assert.equal(res.statusCode, 200);
   const [admin, visitor] = isolated.sent;
@@ -198,4 +210,259 @@ test('missing credentials and provider failures return generic errors without a 
     assert.ok(!JSON.stringify(res.body).includes('Provider secret'));
     assert.doesNotMatch(JSON.stringify(res.body), /mottagningsbekräftelse.*skickats/);
   }
+});
+
+const netlifyEnv = { VERCEL_ENV: undefined, NETLIFY: 'true', CONTEXT: 'production' };
+const productionContext = { deploy: { context: 'production' } };
+function webRequest(body = validContact, { url = 'https://hypnomarck.se/api/send-booking', method = 'POST', headers = {} } = {}) {
+  return new Request(url, {
+    method,
+    headers: { origin: 'https://hypnomarck.se', 'content-type': 'application/json', ...headers },
+    ...(method === 'GET' || method === 'HEAD' ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) })
+  });
+}
+
+test('Netlify production environment uses the same canonical-origin contract', async () => {
+  const isolated = await isolatedHandler({ env: netlifyEnv });
+  assert.equal((await invoke(isolated)).statusCode, 200);
+  assert.equal(isolated.sent.length, 2);
+});
+
+test('Netlify nonproduction and missing deployment context refuse mail even with canonical origin', async () => {
+  for (const context of ['deploy-preview', 'branch-deploy', 'preview-server', 'dev', undefined]) {
+    const isolated = await isolatedHandler({ env: { ...netlifyEnv, CONTEXT: context } });
+    const res = await invoke(isolated);
+    assert.equal(res.statusCode, 403, String(context));
+    assert.equal(isolated.clients(), 0);
+    assert.equal(isolated.sent.length, 0);
+  }
+});
+
+test('Netlify Web Request adapter sends minimal contact using trusted runtime deployment metadata', async () => {
+  // Netlify build variables need not be present in Functions runtime.
+  const isolated = await isolatedHandler({ env: { VERCEL_ENV: undefined } });
+  for (const host of ['hypnomarck.se', 'www.hypnomarck.se']) {
+    const req = webRequest({ ...validContact, preferredTimes: 'Onsdag eftermiddag' }, {
+      url: `https://${host}/api/send-booking`, headers: { origin: `https://${host}` }
+    });
+    const res = await isolated.netlifyHandler(req, productionContext);
+    assert.ok(res instanceof Response);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true, receiptSent: true });
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.match(res.headers.get('content-type'), /application\/json/);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  }
+  assert.equal(isolated.sent.length, 4);
+  assert.match(isolated.sent[0].text, /Föredragna tider: Onsdag eftermiddag/);
+  assert.doesNotMatch(isolated.sent[1].text + isolated.sent[1].html, /Testperson|preview@example.com|Onsdag eftermiddag/);
+});
+
+test('Netlify adapter blocks preview, missing or conflicting contexts before reading the body', async () => {
+  for (const { env, context } of [
+    { env: netlifyEnv, context: { deploy: { context: 'deploy-preview' } } },
+    { env: { VERCEL_ENV: undefined }, context: { deploy: { context: 'branch-deploy' } } },
+    { env: { VERCEL_ENV: undefined }, context: undefined },
+    { env: { ...netlifyEnv, CONTEXT: 'deploy-preview' }, context: productionContext },
+    { env: { ...netlifyEnv, VERCEL_ENV: 'preview' }, context: productionContext }
+  ]) {
+    const isolated = await isolatedHandler({ env });
+    const req = webRequest();
+    const res = await isolated.netlifyHandler(req, context);
+    assert.equal(res.status, 403);
+    assert.equal(req.bodyUsed, false);
+    assert.equal(isolated.clients(), 0);
+    assert.equal(isolated.sent.length, 0);
+  }
+});
+
+test('Netlify adapter checks origin against the actual destination URL instead of forwarded host headers', async () => {
+  const isolated = await isolatedHandler({ env: netlifyEnv });
+  for (const options of [
+    { headers: { origin: 'https://example.com' } },
+    { headers: { origin: 'null' } },
+    { headers: { origin: '' } },
+    { headers: { origin: 'https://www.hypnomarck.se' } },
+    { url: 'https://site-name.netlify.app/api/send-booking', headers: { host: 'hypnomarck.se', 'x-forwarded-host': 'hypnomarck.se' } },
+    { url: 'http://hypnomarck.se/api/send-booking' },
+    { url: 'http://localhost:8888/api/send-booking', headers: { origin: 'http://localhost:8888' } }
+  ]) {
+    const req = webRequest(validContact, options);
+    const res = await isolated.netlifyHandler(req, productionContext);
+    assert.equal(res.status, 403);
+    assert.equal(req.bodyUsed, false);
+  }
+  assert.equal(isolated.sent.length, 0);
+});
+
+test('Netlify adapter preserves method, JSON, allowlist and body-size validation', async () => {
+  const isolated = await isolatedHandler({ env: netlifyEnv });
+  const methodRes = await isolated.netlifyHandler(webRequest(undefined, { method: 'GET' }), productionContext);
+  assert.equal(methodRes.status, 405);
+  assert.equal(methodRes.headers.get('allow'), 'POST');
+  for (const [req, status] of [
+    [webRequest(validContact, { headers: { 'content-type': 'text/plain' } }), 415],
+    [webRequest('{'), 400],
+    [webRequest({ ...validContact, message: 'must not be forwarded' }), 400],
+    [webRequest('x'.repeat(4097)), 413]
+  ]) {
+    const res = await isolated.netlifyHandler(req, productionContext);
+    assert.equal(res.status, status);
+    assert.equal((await res.json()).ok, false);
+  }
+  const consumed = webRequest();
+  await consumed.text();
+  assert.equal((await isolated.netlifyHandler(consumed, productionContext)).status, 400);
+  assert.equal(isolated.clients(), 0);
+  assert.equal(isolated.sent.length, 0);
+});
+
+test('Netlify adapter preserves a generic mail-provider failure without a false success', async () => {
+  const isolated = await isolatedHandler({ env: netlifyEnv, deliver: async () => { throw new Error('Private provider error'); } });
+  const res = await isolated.netlifyHandler(webRequest(), productionContext);
+  assert.equal(res.status, 502);
+  const body = await res.json();
+  assert.equal(body.ok, false);
+  assert.ok(!JSON.stringify(body).includes('Private provider error'));
+});
+
+test('operation IDs are required UUIDv4 values and never forwarded as mail content', async () => {
+  const isolated = await isolatedHandler();
+  for (const id of [undefined, '', 'not-a-uuid', 'c0dedd00-69a9-1b9d-a47c-fd2620614675', operationId + '\r\n', 42]) {
+    assert.equal((await invoke(isolated, request({ ...validContact, operationId: id }))).statusCode, 400);
+  }
+  assert.equal(isolated.sent.length, 0);
+  assert.equal((await invoke(isolated, request({ ...validContact, operationId: operationId.toUpperCase() }))).statusCode, 200);
+  assert.equal(isolated.mailOptions[0].idempotencyKey, `booking/${operationId}/admin`);
+  assert.equal(isolated.mailOptions[1].idempotencyKey, `booking/${operationId}/visitor`);
+  for (const mail of isolated.sent) assert.ok(!(mail.text + mail.html + mail.subject).includes(operationId));
+});
+
+test('admin must be accepted before a visitor receipt is attempted', async () => {
+  let releaseAdmin;
+  const isolated = await isolatedHandler({ deliver: async message => {
+    if (message.to === 'info@hypnomarck.se') return new Promise(resolve => { releaseAdmin = resolve; });
+    return { data: { id: 'visitor' }, error: null };
+  } });
+  const pending = invoke(isolated);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(isolated.sent.length, 1);
+  assert.equal(isolated.sent[0].to, 'info@hypnomarck.se');
+  releaseAdmin({ data: { id: 'admin' }, error: null });
+  const res = await pending;
+  assert.equal(res.body.receiptSent, true);
+  assert.equal(isolated.sent.length, 2);
+});
+
+test('admin rejection never sends a false visitor confirmation', async () => {
+  const isolated = await isolatedHandler({ deliver: async () => ({ data: null, error: { message: 'Rejected' } }) });
+  const res = await invoke(isolated);
+  assert.equal(res.statusCode, 502);
+  assert.equal(res.body.ok, false);
+  assert.match(res.body.error, /kunde inte bekräftas/);
+  assert.equal(isolated.sent.length, 1);
+  assert.equal(isolated.sent[0].to, 'info@hypnomarck.se');
+});
+
+test('receipt failure is a received inquiry and does not ask the visitor to resubmit', async () => {
+  const isolated = await isolatedHandler({ deliver: async message => message.to === 'info@hypnomarck.se'
+    ? { data: { id: 'admin' }, error: null }
+    : { data: null, error: { message: 'Receipt failed' } } });
+  const res = await invoke(isolated);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.receiptSent, false);
+  assert.equal(res.body.error, undefined);
+  assert.equal(isolated.sent.length, 2);
+});
+
+test('retry after an unknown admin result reuses provider keys without duplicate acceptance', async () => {
+  const accepted = new Map();
+  let loseFirstResponse = true;
+  const isolated = await isolatedHandler({ deliver: async (message, options) => {
+    if (accepted.has(options.idempotencyKey)) return accepted.get(options.idempotencyKey);
+    const result = { data: { id: `accepted-${accepted.size}` }, error: null };
+    accepted.set(options.idempotencyKey, result);
+    if (message.to === 'info@hypnomarck.se' && loseFirstResponse) {
+      loseFirstResponse = false;
+      throw new Error('Connection closed after acceptance');
+    }
+    return result;
+  } });
+  assert.equal((await invoke(isolated)).statusCode, 502);
+  assert.equal(isolated.sent.length, 1);
+  const retry = await invoke(isolated);
+  assert.equal(retry.statusCode, 200);
+  assert.equal(retry.body.receiptSent, true);
+  assert.equal(accepted.size, 2);
+  assert.equal(isolated.mailOptions[0].idempotencyKey, isolated.mailOptions[1].idempotencyKey);
+  assert.notEqual(isolated.mailOptions[1].idempotencyKey, isolated.mailOptions[2].idempotencyKey);
+});
+
+test('each provider request has a bounded timeout; admin timeout sends no receipt', async () => {
+  const timeouts = [];
+  const isolated = await isolatedHandler({
+    timeoutSignal: milliseconds => {
+      timeouts.push(milliseconds);
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new Error('Synthetic timeout')), 5);
+      return controller.signal;
+    },
+    deliver: async (_message, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    })
+  });
+  const res = await invoke(isolated);
+  assert.equal(res.statusCode, 502);
+  assert.deepEqual(timeouts, [8000]);
+  assert.equal(isolated.sent.length, 1);
+});
+
+test('receipt timeout returns promptly with truthful partial success', async () => {
+  const timeouts = [];
+  const isolated = await isolatedHandler({
+    timeoutSignal: milliseconds => {
+      timeouts.push(milliseconds);
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new Error('Synthetic timeout')), 5);
+      return controller.signal;
+    },
+    deliver: async (message, { signal }) => message.to === 'info@hypnomarck.se'
+      ? { data: { id: 'admin' }, error: null }
+      : new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
+  });
+  const res = await invoke(isolated);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.receiptSent, false);
+  assert.deepEqual(timeouts, [8000, 8000]);
+});
+
+test('bounded body-reader errors keep their intended status without reaching mail', async () => {
+  const isolated = await isolatedHandler();
+  for (const [code, status] of [['BODY_TOO_LARGE', 413], ['BODY_TIMEOUT', 408], ['UNKNOWN', 400]]) {
+    const res = await invoke(isolated, request(validContact, { readBody: async () => { const error = new Error('Private detail'); error.code = code; throw error; } }));
+    assert.equal(res.statusCode, status);
+    assert.ok(!JSON.stringify(res.body).includes('Private detail'));
+  }
+  assert.equal(isolated.sent.length, 0);
+});
+
+test('installed Resend SDK forwards idempotency and abort signal to a fully mocked transport', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  const controller = new AbortController();
+  globalThis.fetch = async (url, options) => {
+    assert.equal(String(url), 'https://api.resend.com/emails');
+    calls.push(options);
+    return new Response(JSON.stringify({ id: 'mocked-provider-id' }), { headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    const result = await new InstalledResend('synthetic-review-key').emails.send({
+      from: 'sender@example.com', to: 'recipient@example.com', subject: 'Local transport test', text: 'Synthetic only'
+    }, { idempotencyKey: `booking/${operationId}/admin`, signal: controller.signal });
+    assert.equal(result.data.id, 'mocked-provider-id');
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].signal, controller.signal);
+    assert.equal(new Headers(calls[0].headers).get('idempotency-key'), `booking/${operationId}/admin`);
+  } finally { globalThis.fetch = originalFetch; }
 });

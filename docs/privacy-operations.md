@@ -1,6 +1,6 @@
 # Integritetsrutin för Hypnomarck
 
-Införd 3 december 2026 inför publiceringen. Detta är en ny rutin, inte ett påstående om tidigare gallring.
+Lokalt utkast uppdaterat 3 december 2026 inför den godkända publiceringen på Netlify Free. Användaren har godkänt konfiguration av gratisdriften, samma GitHub-repository och överföring av den befintliga Resend-nyckeln till skyddad serverkonfiguration. Hostingbytet och den faktiska publiceringen är inte genomförda genom denna filändring. Rutinen ska införas vid publiceringen; den är inte ett påstående om tidigare gallring.
 
 ## Första kontakt
 
@@ -24,7 +24,25 @@ Webbpolicyn gäller webbplatsen och den första kontakten. Innan eventuella kän
 
 ## Drift
 
-Användaren har avböjt Pro och valt att behålla Hobby. Ingen uppgradering har köpts. Koden använder inga Pro-funktioner. Hobby-villkorens omfattning för företagssidan och biträdesavtalets tillämpning har inte kunnat bekräftas; detta är en kvarstående avtalsfråga, inte en kodbegränsning. Integritetstexten får inte påstå att Pro-villkoren gäller för Hobby. Resends och Loopias biträdesvillkor ingår enligt deras publicerade standardvillkor. Formulärets server spärrar preview-miljöer, okända datafält och anrop från främmande ursprung. Webbsidan använder lokalhostade typsnitt/porträtt, aktivt vald YouTube och samtyckesstyrd statistik. Håll åtkomst till drift- och e-postkonton begränsad och behåll befintlig flerfaktorsinloggning.
+Målet är en lösning utan ny månadskostnad. Användaren har valt Netlify Free för webbdrift och formulärets serverfunktion, med samma domän, GitHub-repository och permanenta adress /boka. Konfigurationen av det nya gratisdriftkontot är godkänd; kontots faktiska inställningar, tillämpliga villkor och färdiga deployment ska bekräftas i publiceringssteget. Den offentliga integritetstexten är förberedd för denna lösning men ska inte publiceras som beskrivning av en drift som fortfarande sker hos Vercel. Ingen betald hostingplan ska aktiveras.
+
+Den 3 december kontrollerades det befintliga Loopia-kontot: abonnemanget är E-post med 25 GB e-postutrymme, fem e-postadresser och LoopiaDNS. Kundzonen anger att hemsida kräver uppgradering. Befintligt konto kan därför inte användas som ett webbhotell utan en abonnemangsändring. Ingen sådan ändring har beställts.
+
+Netlifys aktuella Free-plan tillåter kommersiella projekt inom planens kvoter. Netlifys personuppgiftsbiträdesavtal omfattar Self-Serve-avtalet. Avtalet beskriver överföringar utanför EES med EU–US Data Privacy Framework och standardavtalsklausuler när dessa behövs. Resends och Loopias biträdesvillkor ingår enligt deras publicerade standardvillkor. Webbplatsen samlar inte in kortuppgifter eller beskrivningar av hälsa och terapi via formuläret.
+
+Netlify anger 24 timmars tillgänglig historik för funktionsloggar på Free-planen. Detta får inte beskrivas som en garanti om att samtliga interna säkerhetsloggar eller säkerhetskopior raderas efter 24 timmar. Webbplatsens egen kod ska inte logga formulärvärden. Resends 30-dagarslagring gäller hos Resend och ersätter inte gallringen i Loopias inkorg.
+
+Före publiceringen ska det kontrolleras att Netlify-kontot faktiskt står på Free, att de aktuella Self-Serve- och biträdesvillkoren gäller för kontot och att formuläret använder den nya serverfunktionen. Kontrollera direktbesök och omladdning på /boka, samt bekräftelse- och mottagarmejl. Behåll Loopias e-postinställningar och Resends nödvändiga DNS-poster när webbtrafiken flyttas. Ändra inte e-postleverantör som en följd av hostingbytet. Följ planens användningskvoter så att en paus inte överraskar; ett gratisabonnemang är inte ett löfte om obegränsad drift.
+
+Formulärets server ska fortsatt spärra preview-miljöer, okända datafält och anrop från främmande ursprung. Webbsidan använder lokalhostade typsnitt/porträtt, aktivt vald YouTube och samtyckesstyrd statistik. Håll åtkomst till drift- och e-postkonton begränsad och behåll befintlig flerfaktorsinloggning.
+
+## Bokningsfunktionens säkerhetskontroller inför drift
+
+Netlify-funktionen har en explicit sökväg /api/send-booking och en kodbaserad gräns på fem anrop per 180 sekunder, per IP-adress och domän. Kontrollera efter deployment att regeln faktiskt registrerats i loggens post-processing; en ogiltig regel stoppar inte nödvändigtvis bygget. Testa gränsen utan riktiga mejlutskick. Netlify anger upp till tio sekunders fördröjning för verkställandet. Detta är inte ett globalt dygnstak eller ett fullständigt skydd mot distribuerade anrop. Kontrollera därför även e-postleverantörens faktiska kvoter och kostnadsinställningar före skarp drift. Ingen ny sådan leverantörsinställning är verifierad i denna lokala kodgranskning.
+
+Förfrågans kropp begränsas till 4 096 byte under läsning och fem sekunders lästid. Varje mejlanrop har åtta sekunders tidsgräns. Ett slumpmässigt operations-ID behålls vid identiska återförsök och används för separata idempotensnycklar hos Resend. Leverantörens idempotensfönster begränsar skyddets varaktighet; ett helt nytt formulärförsök eller en omladdning är inte samma operation. Inget formulärinnehåll skrivs till webbplatsens egna loggar.
+
+Konsultationsförfrågan måste accepteras av e-postleverantören innan en mottagningsbekräftelse skickas. Om endast bekräftelsen misslyckas visar webbplatsen att förfrågan mottagits men att bekräftelsemejlet inte kunde skickas. Leverantörens acceptans är inte ett kvitto på att mejlet redan har levererats till inkorgen. Kontrollera faktisk leverans före publicering. API-nyckeln ska endast finnas i skyddad serverkonfiguration; publicera inte .env-filer eller hela arbetskatalogen.
 
 ## Underlag
 
@@ -32,8 +50,11 @@ Användaren har avböjt Pro och valt att behålla Hobby. Ingen uppgradering har 
 - IMY, avtal som rättslig grund: https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/rattslig-grund/avtal-med-den-registrerade/
 - IMY, e-post: https://www.imy.se/verksamhet/dataskydd/vi-guidar-dig/personuppgifter-i-e-post/
 - PTS, kakor: https://www.pts.se/internet-och-telefoni/kakor-cookies
-- Vercel DPA: https://vercel.com/legal/dpa
-- Vercel loggar: https://vercel.com/docs/logs/runtime
+- Netlify Free och kommersiell användning: https://www.netlify.com/platform/
+- Netlify Self-Serve-avtal: https://www.netlify.com/pdf/self-serve-subscription-agreement.pdf
+- Netlify biträdesavtal, uppdaterat 13 november 2026: https://www.netlify.com/pdf/netlify-dpa.pdf
+- Netlify prisjämförelse, funktionsloggarnas tillgängliga historik: https://www.netlify.com/pricing/
+- Netlify integritetsinformation: https://www.netlify.com/privacy/
 - Resend GDPR: https://resend.com/security/gdpr/
 - Loopia dataskydd: https://www.loopia.se/om-loopia/dataskydd/personuppgifter/
 - Loopia standardvillkor, bilaga A: https://www.loopia.se/pdf/loopia_allmanna_villkor.pdf

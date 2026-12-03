@@ -38,7 +38,7 @@ test("only successful booking requests become leads, without form data", async (
   const payloads = [];
   await page.route("**/api/send-booking", route => {
     payloads.push(route.request().postDataJSON());
-    return route.fulfill({ status: payloads.length === 1 ? 500 : 200, json: payloads.length === 1 ? { error: "Test failure" } : { ok: true } });
+    return route.fulfill({ status: payloads.length === 1 ? 500 : 200, json: payloads.length === 1 ? { error: "Test failure" } : { ok: true, receiptSent: true } });
   });
   await page.getByRole("button", { name: "Skicka bokningsförfrågan", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText("Test failure");
@@ -46,7 +46,7 @@ test("only successful booking requests become leads, without form data", async (
   await page.getByRole("button", { name: "Skicka bokningsförfrågan", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Tack för din förfrågan!");
   expect(payloads).toHaveLength(2);
-  expect(payloads[1]).toEqual({ name: "Testperson", email: "test@example.com", preferredTimes: "Tisdag eftermiddag" });
+  expect(payloads[1]).toEqual({ name: "Testperson", email: "test@example.com", preferredTimes: "Tisdag eftermiddag", operationId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i) });
   const recorded = await events(page);
   expect(recorded).toEqual([
     ["event", "booking_start", { form_id: "consultation" }],
@@ -60,7 +60,7 @@ test("denied visitors can send requests without analytics events", async ({ page
   let requests = 0;
   await page.route("**/api/send-booking", route => {
     requests += 1;
-    return route.fulfill({ json: { ok: true } });
+    return route.fulfill({ json: { ok: true, receiptSent: true } });
   });
   await page.getByRole("button", { name: "Skicka bokningsförfrågan", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Tack för din förfrågan!");

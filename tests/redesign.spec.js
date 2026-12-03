@@ -69,7 +69,7 @@ test('production-host booking preserves payload and API retry using only mocks',
   const payloads = [];
   await page.route('**/api/send-booking', route => {
     payloads.push(route.request().postDataJSON());
-    return route.fulfill({status:payloads.length === 1 ? 500 : 200, json:payloads.length === 1 ? {error:'Isolerat testfel'} : {ok:true}});
+    return route.fulfill({status:payloads.length === 1 ? 500 : 200, json:payloads.length === 1 ? {error:'Isolerat testfel'} : {ok:true,receiptSent:true}});
   });
   await page.goto('https://hypnomarck.se/boka');
   await fillForm(page);
@@ -80,6 +80,42 @@ test('production-host booking preserves payload and API retry using only mocks',
   await expect(page.getByRole('status')).toContainText('Tack för din förfrågan!');
   expect(payloads).toHaveLength(2);
   expect(payloads[0]).toEqual(payloads[1]);
-  expect(payloads[1]).toEqual({name:'Testperson', email:'preview@example.com', preferredTimes:''});
+  expect(payloads[1]).toEqual({name:'Testperson', email:'preview@example.com', preferredTimes:'', operationId:expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)});
   for (const field of ['phone', 'message', 'experience', 'consent']) expect(payloads[1]).not.toHaveProperty(field);
+});
+
+test('accepted inquiry with a failed receipt shows truthful success without another submit', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/send-booking', route => {
+    requests += 1;
+    return route.fulfill({json:{ok:true,receiptSent:false}});
+  });
+  await page.goto('https://hypnomarck.se/boka');
+  await fillForm(page);
+  await page.getByRole('button', {name:'Skicka bokningsförfrågan', exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Din förfrågan är mottagen.');
+  await expect(page.getByRole('status')).toContainText('du behöver inte skicka förfrågan igen');
+  await expect(page.getByRole('status')).not.toContainText('mottagningsbekräftelse har skickats');
+  await expect(page.getByRole('button', {name:'Skicka bokningsförfrågan', exact:true})).toHaveCount(0);
+  expect(requests).toBe(1);
+});
+
+test('a changed inquiry gets a new operation ID and an identical retry keeps it', async ({ page }) => {
+  const payloads = [];
+  await page.route('**/api/send-booking', route => {
+    payloads.push(route.request().postDataJSON());
+    return route.fulfill({status:payloads.length < 3 ? 502 : 200, json:payloads.length < 3 ? {error:`Testfel ${payloads.length}`} : {ok:true,receiptSent:true}});
+  });
+  await page.goto('https://hypnomarck.se/boka');
+  await fillForm(page);
+  const submit = page.getByRole('button', {name:'Skicka bokningsförfrågan', exact:true});
+  await submit.click();
+  await expect(page.getByRole('alert')).toHaveText('Testfel 1');
+  await page.getByLabel('Föredragna tider (frivilligt)', {exact:true}).fill('Måndag eftermiddag');
+  await submit.click();
+  await expect(page.getByRole('alert')).toHaveText('Testfel 2');
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('Tack för din förfrågan!');
+  expect(payloads[0].operationId).not.toBe(payloads[1].operationId);
+  expect(payloads[1]).toEqual(payloads[2]);
 });

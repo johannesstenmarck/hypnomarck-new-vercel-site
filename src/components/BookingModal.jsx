@@ -5,10 +5,12 @@ const emptyForm = () => ({ name: "", email: "", preferredTimes: "" });
 
 export default function BookingModal({ open, onClose }) {
   const dialog = useRef(null);
+  const operation = useRef(null);
   const preview = typeof window !== "undefined" && !["hypnomarck.se", "www.hypnomarck.se"].includes(window.location.hostname);
   const [phase, setPhase] = useState("form");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [receiptSent, setReceiptSent] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
   useEffect(() => {
@@ -17,6 +19,8 @@ export default function BookingModal({ open, onClose }) {
       setError("");
       setSubmitting(false);
       setForm(emptyForm());
+      setReceiptSent(false);
+      operation.current = null;
     }
   }, [open]);
 
@@ -36,26 +40,42 @@ export default function BookingModal({ open, onClose }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting) return;
     setError("");
     setSubmitting(true);
     if (preview) { setSubmitting(false); setPhase("thanks"); return; }
-    const payload = { name: form.name.trim(), email: form.email.trim(), preferredTimes: form.preferredTimes.trim() };
+    const contact = { name: form.name.trim(), email: form.email.trim(), preferredTimes: form.preferredTimes.trim() };
+    const signature = JSON.stringify(contact);
+    let pendingOperation;
+    let timeout;
+    const controller = new AbortController();
     try {
+      if (operation.current?.signature !== signature) operation.current = { signature, id: crypto.randomUUID() };
+      pendingOperation = operation.current;
+      const payload = { ...contact, operationId: pendingOperation.id };
+      timeout = setTimeout(() => controller.abort(), 20000);
       const res = await fetch("/api/send-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
       if (!(res.headers.get("content-type") || "").includes("application/json")) {
         throw new Error("Förfrågan kunde inte skickas just nu. Försök igen eller mejla info@hypnomarck.se.");
       }
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Förfrågan kunde inte skickas just nu.");
+      if (operation.current !== pendingOperation) return;
+      setReceiptSent(json.receiptSent === true);
       setPhase("thanks");
       trackBookingEvent("generate_lead");
     } catch (err) {
-      setError(err.message || "Något gick fel. Försök igen eller mejla info@hypnomarck.se.");
-    } finally { setSubmitting(false); }
+      if (pendingOperation && operation.current !== pendingOperation) return;
+      setError(err.name === "AbortError" ? "Det tog för lång tid att få svar. Försök igen med samma uppgifter eller mejla info@hypnomarck.se." : err.message || "Något gick fel. Försök igen eller mejla info@hypnomarck.se.");
+    } finally {
+      clearTimeout(timeout);
+      if (!pendingOperation || operation.current === pendingOperation) setSubmitting(false);
+    }
   }
 
   return <dialog ref={dialog} className="booking-overlay" aria-labelledby="booking-title" onCancel={event => { event.preventDefault(); onClose(); }}>
@@ -69,7 +89,7 @@ export default function BookingModal({ open, onClose }) {
       {preview && <p className="booking-preview">Förhandsversion. Inga uppgifter skickas eller sparas.</p>}
       {phase === "thanks" ? <div className="booking-thanks" role="status" tabIndex={-1}>
         <h4>{preview ? "Så fungerar första kontakten." : "Tack för din förfrågan!"}</h4>
-        <p>{preview ? "När tjänsten är publicerad skickas en automatisk mottagningsbekräftelse. Jag återkommer sedan personligen via e-post med förslag på tid för konsultationen. Detta var ett test; ingen förfrågan har skickats och ingen tid har bokats." : "Din förfrågan är mottagen och en automatisk mottagningsbekräftelse har skickats via e-post. Jag återkommer personligen via e-post med förslag på tid för konsultationen. Ingen tid är bokad ännu."}</p>
+        <p>{preview ? "När tjänsten är publicerad skickas en automatisk mottagningsbekräftelse. Jag återkommer sedan personligen via e-post med förslag på tid för konsultationen. Detta var ett test; ingen förfrågan har skickats och ingen tid har bokats." : receiptSent ? "Din förfrågan är mottagen och en automatisk mottagningsbekräftelse har skickats via e-post. Jag återkommer personligen via e-post med förslag på tid för konsultationen. Ingen tid är bokad ännu." : "Din förfrågan är mottagen. Mottagningsbekräftelsen via e-post kunde inte skickas, men du behöver inte skicka förfrågan igen. Jag återkommer personligen via e-post med förslag på tid för konsultationen. Ingen tid är bokad ännu."}</p>
         <p className="mt-6 text-base">Med vänlig hälsning<br />Johannes Stenmarck – Hypnomarck</p>
         <button className="button" type="button" onClick={onClose}>Stäng</button>
       </div> : <>

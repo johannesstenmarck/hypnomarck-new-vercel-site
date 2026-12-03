@@ -85,7 +85,7 @@ test("QR entry preserves validation, API retries and consent-aware booking event
   const payloads = [];
   await page.route("**/api/send-booking", route => {
     payloads.push(route.request().postDataJSON());
-    return route.fulfill({ status: payloads.length === 1 ? 500 : 200, json: payloads.length === 1 ? { error: "Test failure" } : { ok: true } });
+    return route.fulfill({ status: payloads.length === 1 ? 500 : 200, json: payloads.length === 1 ? { error: "Test failure" } : { ok: true, receiptSent: true } });
   });
   await page.goto(`${origin}/boka`);
   await expect(heading(page)).toBeVisible();
@@ -102,7 +102,7 @@ test("QR entry preserves validation, API retries and consent-aware booking event
   await expect(page.getByRole("status")).toContainText("Ingen tid är bokad ännu.");
   expect(payloads).toHaveLength(2);
   expect(payloads[1]).toEqual(payloads[0]);
-  expect(payloads[1]).toEqual({ name: "Testperson", email: "test@example.com", preferredTimes: "Vardagar efter 14" });
+  expect(payloads[1]).toEqual({ name: "Testperson", email: "test@example.com", preferredTimes: "Vardagar efter 14", operationId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i) });
   const events = await page.evaluate(() => window.dataLayer.map(args => Array.from(args)).filter(args => args[0] === "event"));
   expect(events).toEqual([["event", "booking_start", { form_id: "consultation" }], ["event", "generate_lead", { form_id: "consultation" }]]);
 });

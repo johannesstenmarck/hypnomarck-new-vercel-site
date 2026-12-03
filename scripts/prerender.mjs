@@ -11,7 +11,7 @@ const server = await createServer({
   configFile: false,
   server: { middlewareMode: true },
   appType: "custom",
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   ssr: { noExternal: ["react-helmet-async"] },
   optimizeDeps: { noDiscovery: true, include: [] },
 });
@@ -28,7 +28,7 @@ try {
       .replace("</head>", `${head}\n</head>`)
       .replace('<div id="root"></div>', `<div id="root">${html}</div>`));
   }
-  // Keep the printed QR entry point directly reachable with Vercel clean URLs.
+  // Keep the printed QR entry point directly reachable with clean URLs.
   // It shares the home page document and opens the existing booking flow in React.
   await writeFile(resolve("dist", "boka.html"), await readFile("dist/index.html", "utf8"));
   // Derive discovery URLs from the same route metadata; no invented lastmod dates.
