@@ -17,13 +17,19 @@
 [build.processing.html]
   pretty_urls = true
 
+[[redirects]]
+  from = "/artiklar/kanner-mig-lag-utan-anledning"
+  to = "/artiklar/kanner-mig-nere"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Content-Type-Options = "nosniff"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+    Content-Security-Policy = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'"
     X-Frame-Options = "DENY"
 
 [[headers]]

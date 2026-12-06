@@ -11,7 +11,7 @@ import { SITE_URL, SITE_NAME, absoluteUrl } from "../seo/siteConfig.js";
  * @param {string} [props.ogImagePath] - default /profile.jpg
  * @param {object[]} [props.jsonLd] - objekt som stringifyas till JSON-LD
  */
-export default function Seo({ title, description, path, keywords, ogImagePath = "/profile.jpg", jsonLd }) {
+export default function Seo({ title, description, path, keywords, ogImagePath = "/profile.jpg", ogImageAlt = "Johannes Stenmarck – Hypnoterapeut", ogType = "website", publishedTime, modifiedTime, jsonLd }) {
   const canonicalUrl = `${SITE_URL}${path}`;
   const ogImage = absoluteUrl(ogImagePath);
 
@@ -24,14 +24,16 @@ export default function Seo({ title, description, path, keywords, ogImagePath = 
       <meta name="author" content="Johannes Stenmarck" />
       <link rel="canonical" href={canonicalUrl} />
 
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={ogType} />
+      {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+      {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
       <meta property="og:locale" content="sv_SE" />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={ogImage} />
-      <meta property="og:image:alt" content="Johannes Stenmarck – Hypnoterapeut" />
+      <meta property="og:image:alt" content={ogImageAlt} />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />

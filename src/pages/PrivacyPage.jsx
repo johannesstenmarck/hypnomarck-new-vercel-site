@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <p className="eyebrow">Dina uppgifter</p>
       <h1>Integritet och cookies.</h1>
       <div className="lead"><p>Du ska kunna ta kontakt utan att behöva berätta mer än vad som behövs. Här beskriver jag hur uppgifter hanteras på webbplatsen och vid den första kontakten.</p></div>
-      <p className="video-meta">Uppdaterad <time dateTime="2026-12-03">3 december 2026</time>.</p>
+      <p className="video-meta">Uppdaterad <time dateTime="2026-12-06">6 december 2026</time>.</p>
       <button className="button button-outline" type="button" onClick={cookieSettings}>Ändra dina cookieval</button>
     </div></header>
     <article className="page-content"><div className="container"><div className="reading-width">
@@ -20,9 +20,10 @@ export default function PrivacyPage() {
       </section>
       <section id="kontakt"><h2>När du ber om en konsultation.</h2>
         <p>I <Link to="/boka">kontaktformuläret</Link> lämnar du namn och e-postadress. Du kan också ange vilka tider som passar dig. Uppgifterna används för att svara på din förfrågan, föreslå en tid och administrera den första konsultationen. Namn och e-post behövs för att jag ska kunna återkomma; tidsönskemål är frivilliga.</p>
-        <p>Formuläret frågar inte efter hjälpbehov, diagnoser eller tidigare terapi. Skriv inte sådana uppgifter i fältet för tider. Det vi behöver prata om tar vi under konsultationen.</p>
+        <p>Du kan frivilligt berätta kort om vad du vill ha hjälp med och om du tidigare har provat hypnos eller meditation. Du behöver inte lämna dessa uppgifter för att be om en konsultation; du kan i stället berätta när vi hörs. Undvik detaljerade sjukdomshistorier och uppgifter om andra personer.</p>
         <p>Den rättsliga grunden är att vidta åtgärder på din begäran inför ett eventuellt avtal, enligt artikel 6.1 b i dataskyddsförordningen. Att be om en konsultation innebär inte att du förbinder dig till ett fortsatt samarbete.</p>
-        <p>Förfrågan förmedlas via e-posttjänsten Resend till min inkorg hos Loopia. Du får en automatisk mottagningsbekräftelse utan en kopia av de uppgifter du fyllt i. Formulärets innehåll sparas inte i webbläsarens beständiga lagring eller i någon egen databas på webbplatsen.</p>
+        <p>De frivilliga uppgifterna används för att förstå och besvara din förfrågan med stöd av ditt samtycke, artikel 6.1 a. Om de innehåller hälsouppgifter behandlas de med ditt uttryckliga samtycke enligt artikel 9.2 a. Samtycket lämnas i en separat ruta när någon av dessa frågor fylls i. Du kan när som helst återkalla det genom att mejla info@hypnomarck.se. Då upphör behandlingen av de frivilliga uppgifterna och de raderas, om det inte finns en annan skyldighet att spara dem. Återkallelsen påverkar inte behandlingen som skett dessförinnan eller din möjlighet att be om en konsultation.</p>
+        <p>Förfrågan, inklusive de frivilliga uppgifter du väljer att lämna, förmedlas via e-posttjänsten Resend till min inkorg hos Loopia. Du får en automatisk mottagningsbekräftelse utan en kopia av de uppgifter du fyllt i. Formulärets innehåll sparas inte i webbläsarens beständiga lagring eller i någon egen databas på webbplatsen.</p>
         <p>Om du kontaktar mig direkt via e-post använder jag din adress och det du skriver för att besvara ditt ärende. Allmänna frågor hanteras med stöd av mitt berättigade intresse av att kunna besvara kontakter, enligt artikel 6.1 f. Undvik att skicka känsliga personuppgifter via vanlig e-post.</p>
       </section>
       <section id="lagring"><h2>Hur länge sparas uppgifterna?</h2>

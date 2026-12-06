@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { trackBookingEvent } from "../analytics.js";
 
-const emptyForm = () => ({ name: "", email: "", preferredTimes: "" });
+const emptyForm = () => ({ name: "", email: "", message: "", experience: "", detailsConsent: false, preferredTimes: "" });
 
 export default function BookingModal({ open, onClose }) {
   const dialog = useRef(null);
@@ -12,6 +12,7 @@ export default function BookingModal({ open, onClose }) {
   const [error, setError] = useState("");
   const [receiptSent, setReceiptSent] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const hasDetails = Boolean(form.message.trim() || form.experience);
 
   useEffect(() => {
     if (!open) {
@@ -44,7 +45,7 @@ export default function BookingModal({ open, onClose }) {
     setError("");
     setSubmitting(true);
     if (preview) { setSubmitting(false); setPhase("thanks"); return; }
-    const contact = { name: form.name.trim(), email: form.email.trim(), preferredTimes: form.preferredTimes.trim() };
+    const contact = { name: form.name.trim(), email: form.email.trim(), preferredTimes: form.preferredTimes.trim(), ...(hasDetails ? { message: form.message.trim(), experience: form.experience, detailsConsent: form.detailsConsent } : {}) };
     const signature = JSON.stringify(contact);
     let pendingOperation;
     let timeout;
@@ -105,11 +106,33 @@ export default function BookingModal({ open, onClose }) {
             <input id="booking-email" name="email" type="email" required autoComplete="email" maxLength={254} value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="din@epost.se" />
           </div>
           <div>
+            <label className="block text-sm font-medium text-stone-700 mb-2" htmlFor="booking-message">Vad vill du ha hjälp med? (frivilligt)</label>
+            <textarea id="booking-message" name="message" rows={4} maxLength={600} value={form.message} onChange={event => setForm(current => ({ ...current, message: event.target.value, detailsConsent: false }))} className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="Berätta kort med dina egna ord" aria-describedby="booking-message-help" />
+            <p className="text-sm" id="booking-message-help">Du väljer själv hur mycket du vill berätta. Du kan också vänta tills vi hörs.</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-2" htmlFor="booking-experience">Har du tidigare erfarenhet av hypnos eller meditation? (frivilligt)</label>
+            <select id="booking-experience" name="experience" value={form.experience} onChange={event => setForm(current => ({ ...current, experience: event.target.value, detailsConsent: false }))} className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700">
+              <option value="">Välj ett alternativ</option>
+              <option value="none">Ingen tidigare erfarenhet</option>
+              <option value="hypnosis">Hypnos</option>
+              <option value="meditation">Meditation</option>
+              <option value="both">Både hypnos och meditation</option>
+            </select>
+          </div>
+          <div>
             <label className="block text-sm font-medium text-stone-700 mb-2" htmlFor="booking-times">Föredragna tider (frivilligt)</label>
             <input id="booking-times" name="preferredTimes" type="text" maxLength={160} value={form.preferredTimes} onChange={event => setForm(current => ({ ...current, preferredTimes: event.target.value }))} className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="Till exempel vardagar på eftermiddagen" aria-describedby="booking-times-help" />
-            <p className="text-sm" id="booking-times-help">Ange bara tider här. Vi pratar om det du söker hjälp med när vi hörs.</p>
+            <p className="text-sm" id="booking-times-help">Till exempel vilka dagar eller tider på dagen som brukar passa dig.</p>
           </div>
           <p className="text-sm text-stone-600">Jag använder uppgifterna för att svara på din förfrågan och ordna ett första samtal. Läs <a href="/integritet" target="_blank" rel="noopener noreferrer">hur dina uppgifter hanteras (öppnas i ny flik)</a>.</p>
+          {hasDetails && <div>
+            <label className="flex items-start gap-3" htmlFor="booking-details-consent">
+              <input id="booking-details-consent" name="detailsConsent" type="checkbox" required checked={form.detailsConsent} onChange={event => setForm(current => ({ ...current, detailsConsent: event.target.checked }))} aria-describedby="booking-consent-help" />
+              <span>Jag samtycker till att det jag frivilligt berättar om mitt hjälpbehov och min tidigare erfarenhet, även eventuella hälsouppgifter, används för att besvara min förfrågan.</span>
+            </label>
+            <p className="text-sm" id="booking-consent-help">Du kan återkalla samtycket genom att mejla info@hypnomarck.se. Du kan också lämna de två frågorna tomma och ändå be om en konsultation.</p>
+          </div>}
           <button type="submit" disabled={submitting} className="w-full px-6 py-3 bg-emerald-700 text-white rounded-full hover:bg-emerald-800 transition text-lg font-medium disabled:opacity-60">{submitting ? "Skickar…" : "Skicka bokningsförfrågan"}</button>
         </form>
         <p className="text-xs text-stone-500 mt-4 text-center">När förfrågan har skickats får du en automatisk mottagningsbekräftelse via e-post. Därefter återkommer jag personligen med förslag på tid.</p>

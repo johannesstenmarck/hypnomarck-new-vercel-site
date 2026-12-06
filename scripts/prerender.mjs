@@ -1,6 +1,6 @@
 import { createServer } from "vite";
-import { readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve, dirname } from "node:path";
 import { realpathSync } from "node:fs";
 import { PAGE_SEO } from "../src/seo/pageMeta.js";
 import { SITE_URL } from "../src/seo/siteConfig.js";
@@ -22,6 +22,7 @@ try {
   for (const { path } of Object.values(PAGE_SEO)) {
     const { html, head } = render(path);
     const destination = resolve("dist", path === "/" ? "index.html" : `${path.slice(1)}.html`);
+    await mkdir(dirname(destination), { recursive: true });
     await writeFile(destination, template
       .replace(/<title>[\s\S]*?<\/title>/, "")
       .replace(/<meta\s+name="description"[\s\S]*?>/, "")

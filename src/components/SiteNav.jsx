@@ -18,6 +18,7 @@ export default function SiteNav() {
       <NavLink to="/" end>Hem</NavLink>
       <details ref={dropdown} className="nav-dropdown"><summary>Hypnoterapi<span className="chevron" aria-hidden="true"/></summary><div><NavLink to="/om-hypnos">Det vi kan arbeta med</NavLink><NavLink to="/sa-gar-en-session-till">Så går en session till</NavLink></div></details>
       <NavLink to="/coaching">Coaching & mental träning</NavLink><NavLink to="/om-mig">Om mig</NavLink><NavLink to="/priser">Priser</NavLink><NavLink to="/kontakt">Kontakt</NavLink>
+      <NavLink to="/artiklar">Artiklar</NavLink>
       <Link to="/boka" className="mobile-book">Boka gratis konsultation</Link>
     </nav>
   </header>;

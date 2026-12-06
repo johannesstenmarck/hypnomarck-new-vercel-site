@@ -18,18 +18,12 @@
       content="Certifierad hypnoterapeut och coach i Stockholm. Hypnoterapi för ångest, sömn, självkänsla och stress. Gratis konsultation. Hypnomarck."
     />
     <title>Hypnomarck - Johannes Stenmarck Hypnoterapeut och Coach</title>
-    <script>
-      const url = new URL(window.location.href);
-      const theme = url.searchParams.get("theme");
-      if (theme) {
-        document.documentElement.classList.add(theme);
-      }
-    </script>
-    
+    <script src="/theme.js"></script>
+
     <script type="module" src="/src/main.jsx"></script>
   </head>
   <body>
     <div id="root"></div>
- 
+
   </body>
 </html>

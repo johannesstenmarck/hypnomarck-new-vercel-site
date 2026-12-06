@@ -76,6 +76,35 @@ test('minimal name and email contact is accepted without optional fields', async
   assert.match(isolated.sent[0].text, /Föredragna tider: Inte angivet/);
 });
 
+test('optional multiline details reach only the admin after explicit consent, through the Netlify adapter', async () => {
+  const isolated = await isolatedHandler({ env: { VERCEL_ENV: undefined } });
+  const message = ' Jag vill kunna hålla presentationer.\r\n<script>alert("synthetic")</script> & lugn. ';
+  const res = await isolated.netlifyHandler(webRequest({ ...validContact, message, experience: 'both', detailsConsent: true }), productionContext);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, receiptSent: true });
+  const [admin, visitor] = isolated.sent;
+  assert.match(admin.text, /Jag vill kunna hålla presentationer\.\n<script>/);
+  assert.match(admin.text, /Tidigare erfarenhet: Både hypnos och meditation/);
+  assert.match(admin.text, /Uttryckligt samtycke.*Ja/);
+  assert.match(admin.html, /&lt;script&gt;alert\(&quot;synthetic&quot;\)&lt;\/script&gt; &amp; lugn\./);
+  assert.doesNotMatch(admin.html, /<script>/);
+  assert.doesNotMatch(visitor.text + visitor.html, /presentationer|synthetic|meditation|samtycke/);
+});
+
+test('each prior-experience option and message alone work; optional answers require consent', async () => {
+  const isolated = await isolatedHandler();
+  for (const fields of [{ message: 'Ett kort svar' }, ...['none', 'hypnosis', 'meditation', 'both'].map(experience => ({ experience }))]) {
+    for (const detailsConsent of [undefined, false]) {
+      assert.equal((await invoke(isolated, request({ ...validContact, ...fields, detailsConsent }))).statusCode, 400);
+    }
+  }
+  assert.equal(isolated.clients(), 0);
+  for (const fields of [{ message: 'Ett kort svar' }, ...['none', 'hypnosis', 'meditation', 'both'].map(experience => ({ experience }))]) {
+    assert.equal((await invoke(isolated, request({ ...validContact, ...fields, detailsConsent: true }))).statusCode, 200);
+  }
+  assert.equal(isolated.sent.length, 10);
+});
+
 test('admin receives only trimmed contact fields; receipt never echoes submitted content', async () => {
   const isolated = await isolatedHandler();
   const body = { name: ' <b>Lin & Ada</b> ', email: ' lin+test@example.com ', preferredTimes: ' tisdag 16:45 ', operationId };
@@ -98,9 +127,9 @@ test('admin receives only trimmed contact fields; receipt never echoes submitted
   for (const mail of isolated.sent) assert.doesNotMatch(mail.text + mail.html, /24 timmar|Telefon|Tidigare terapi|Hjälpbehov/);
 });
 
-test('old sensitive fields and any unknown field are rejected before creating a mail client', async () => {
+test('phone, obsolete and unknown fields are rejected before creating a mail client', async () => {
   const isolated = await isolatedHandler();
-  for (const key of ['message', 'experience', 'therapyHistory', 'phone', 'consent', 'unexpected']) {
+  for (const key of ['therapyHistory', 'phone', 'consent', 'unexpected']) {
     const res = await invoke(isolated, request({ ...validContact, [key]: 'must not be ingested or forwarded' }));
     assert.equal(res.statusCode, 400, key);
     assert.equal(res.body.ok, false);
@@ -118,7 +147,13 @@ test('required contact fields, types and size limits are validated', async () =>
     { ...validContact, preferredTimes: null }, { ...validContact, preferredTimes: {} },
     { ...validContact, name: 'x'.repeat(101) },
     { ...validContact, email: `${'x'.repeat(244)}@example.com` },
-    { ...validContact, preferredTimes: 'x'.repeat(161) }, null, []
+    { ...validContact, preferredTimes: 'x'.repeat(161) },
+    { ...validContact, message: [] }, { ...validContact, experience: 2 },
+    { ...validContact, message: 'x'.repeat(601), detailsConsent: true },
+    { ...validContact, message: 'a\u0000b', detailsConsent: true },
+    { ...validContact, experience: 'constructor', detailsConsent: true },
+    { ...validContact, experience: 'other', detailsConsent: true },
+    { ...validContact, detailsConsent: 'true' }, null, []
   ];
   for (const body of invalid) {
     assert.equal((await invoke(isolated, request(body))).statusCode, 400, JSON.stringify(body));
