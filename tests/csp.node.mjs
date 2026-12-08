@@ -28,13 +28,23 @@ test('every built page works without executable inline scripts or inline event a
   }
 });
 
-test('the new article address is canonical and the previous address has a permanent redirect', async () => {
-  const route = '/artiklar/kanner-mig-nere';
-  const old = '/artiklar/kanner-mig-lag-utan-anledning';
+test('only the approved article is generated, linked and listed in the sitemap', async () => {
+  const route = '/artiklar/prestationsangest-pa-jobbet';
   const html = await readFile(new URL(`../dist${route}.html`, import.meta.url), 'utf8');
+  const index = await readFile(new URL('../dist/artiklar.html', import.meta.url), 'utf8');
   const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
   assert.ok(html.includes(`href="https://hypnomarck.se${route}"`));
+  assert.match(html, /property="article:published_time" content="2026-12-06"/);
+  assert.match(html, /6 december 2026/);
+  assert.match(html, /Vidare kan du läsa mer om/);
+  assert.doesNotMatch(html, /Arbetet ersätter inte bedömning eller behandling av ett ångesttillstånd/);
+  assert.doesNotMatch(html, /class="article-related/);
+  assert.equal((index.match(/class="article-card"/g) || []).length, 1);
   assert.ok(sitemap.includes(`https://hypnomarck.se${route}`));
-  assert.ok(!sitemap.includes(old));
-  assert.match(config, /from = "\/artiklar\/kanner-mig-lag-utan-anledning"\s+to = "\/artiklar\/kanner-mig-nere"\s+status = 301\s+force = true/);
+  for (const slug of ['varfor-blir-jag-sa-arg', 'kanner-mig-nere', 'jag-vet-inte-vad-jag-vill-med-mitt-liv', 'fungerar-terapi-online', 'vanliga-fragor-om-hypnos']) {
+    const path = `/artiklar/${slug}`;
+    await assert.rejects(readFile(new URL(`../dist${path}.html`, import.meta.url)), {code:'ENOENT'});
+    assert.ok(!index.includes(path), path);
+    assert.ok(!sitemap.includes(path), path);
+  }
 });
