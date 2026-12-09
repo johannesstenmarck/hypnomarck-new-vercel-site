@@ -4,7 +4,7 @@
  */
 import { articles } from '../content/articles.js';
 export const PAGE_SEO = {
-  articles: {path:'/artiklar',title:'Artiklar om känslor och personlig utveckling | Hypnomarck',description:'Om prestationsångest, scenskräck och självtvivel. Läs Johannes Stenmarcks artikel om att låsa sig på möten och presentationer.'},
+  articles: {path:'/artiklar',title:'Artiklar om känslor och personlig utveckling | Hypnomarck',description:'Om ilska i relationer, prestationsångest och självtvivel. Läs Johannes Stenmarcks artiklar om återkommande reaktioner och personlig utveckling.'},
   ...Object.fromEntries(articles.map(a => [`article_${a.id}`, {path:a.path,title:a.seoTitle,description:a.description,lastmod:a.dateModified}])),
   session: {path:'/sa-gar-en-session-till',title:'Så går en hypnoterapisession till | Hypnomarck',description:'Så går en session med Johannes Stenmarck till. Läs om sessionens fyra delar och paketets fyra sessioner, med ett gemensamt mål och uppföljning.'},
   coaching: {path:'/coaching',title:'Coaching och mental träning | Johannes Stenmarck',description:'Utforska invanda mönster och det du vill ge mer plats åt. Coaching och mental träning med Johannes Stenmarck.'},

@@ -28,7 +28,7 @@ test('every built page works without executable inline scripts or inline event a
   }
 });
 
-test('only the approved article is generated, linked and listed in the sitemap', async () => {
+test('only approved articles are generated, linked and listed in the sitemap', async () => {
   const route = '/artiklar/prestationsangest-pa-jobbet';
   const html = await readFile(new URL(`../dist${route}.html`, import.meta.url), 'utf8');
   const index = await readFile(new URL('../dist/artiklar.html', import.meta.url), 'utf8');
@@ -38,10 +38,19 @@ test('only the approved article is generated, linked and listed in the sitemap',
   assert.match(html, /6 december 2026/);
   assert.match(html, /Vidare kan du läsa mer om/);
   assert.doesNotMatch(html, /Arbetet ersätter inte bedömning eller behandling av ett ångesttillstånd/);
-  assert.doesNotMatch(html, /class="article-related/);
-  assert.equal((index.match(/class="article-card"/g) || []).length, 1);
+  assert.match(html, /href="\/artiklar\/varfor-blir-jag-sa-arg"/);
+  assert.equal((index.match(/class="article-card"/g) || []).length, 2);
   assert.ok(sitemap.includes(`https://hypnomarck.se${route}`));
-  for (const slug of ['varfor-blir-jag-sa-arg', 'kanner-mig-nere', 'jag-vet-inte-vad-jag-vill-med-mitt-liv', 'fungerar-terapi-online', 'vanliga-fragor-om-hypnos']) {
+  const angerRoute = '/artiklar/varfor-blir-jag-sa-arg';
+  const anger = await readFile(new URL(`../dist${angerRoute}.html`, import.meta.url), 'utf8');
+  assert.match(anger, /property="article:published_time" content="2026-12-09"/);
+  assert.match(anger, /9 december 2026/);
+  assert.match(anger, /när din inre känsla blir så stark/);
+  assert.match(anger, /arbetar tillsammans successivt mot en bestående positiv förändring/);
+  assert.doesNotMatch(anger, /När behöver jag söka annan hjälp|Om ilskan är ny, mycket stark/);
+  assert.ok(index.includes(angerRoute));
+  assert.ok(sitemap.includes(angerRoute));
+  for (const slug of ['kanner-mig-nere', 'jag-vet-inte-vad-jag-vill-med-mitt-liv', 'fungerar-terapi-online', 'vanliga-fragor-om-hypnos']) {
     const path = `/artiklar/${slug}`;
     await assert.rejects(readFile(new URL(`../dist${path}.html`, import.meta.url)), {code:'ENOENT'});
     assert.ok(!index.includes(path), path);

@@ -27,7 +27,7 @@ export function ArticleCards({items=articles}) {
 
 export function ArticlesPage(){
  const collection={ '@context':'https://schema.org','@type':'CollectionPage',url:`${SITE_URL}/artiklar`,name:'Artiklar om känslor, relationer och personlig utveckling',inLanguage:'sv-SE',mainEntity:{'@type':'ItemList',itemListElement:articles.map((a,i)=>({'@type':'ListItem',position:i+1,url:SITE_URL+a.path,name:a.title}))}};
- return <><Seo title="Artiklar om känslor och personlig utveckling | Hypnomarck" description="Om prestationsångest, scenskräck och självtvivel. Läs Johannes Stenmarcks artikel om att låsa sig på möten och presentationer." path="/artiklar" jsonLd={[collection,getBreadcrumbJsonLd([{name:'Hem',path:'/'},{name:'Artiklar',path:'/artiklar'}])]}/><h1 className="sr-only">Artiklar</h1><section className="articles-overview container" aria-label="Alla artiklar"><ArticleCards/></section></>;
+ return <><Seo title="Artiklar om känslor och personlig utveckling | Hypnomarck" description="Om ilska i relationer, prestationsångest och självtvivel. Läs Johannes Stenmarcks artiklar om återkommande reaktioner och personlig utveckling." path="/artiklar" jsonLd={[collection,getBreadcrumbJsonLd([{name:'Hem',path:'/'},{name:'Artiklar',path:'/artiklar'}])]}/><h1 className="sr-only">Artiklar</h1><section className="articles-overview container" aria-label="Alla artiklar"><ArticleCards/></section></>;
 }
 
 export function ArticlePage({article:a}) {
