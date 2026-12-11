@@ -41,11 +41,10 @@ export default function Seo({ title, description, path, keywords, ogImagePath = 
       <meta name="twitter:image" content={ogImage} />
 
       {jsonLd?.map((data, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
-        />
+        // Helmet expects script children for prerendering.
+        <script key={index} type="application/ld+json">
+          {JSON.stringify(data).replace(/</g, "\\u003c")}
+        </script>
       ))}
     </Helmet>
   );
