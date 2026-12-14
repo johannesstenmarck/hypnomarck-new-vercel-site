@@ -39,7 +39,7 @@ test('only approved articles are generated, linked and listed in the sitemap', a
   assert.match(html, /Vidare kan du läsa mer om/);
   assert.doesNotMatch(html, /Arbetet ersätter inte bedömning eller behandling av ett ångesttillstånd/);
   assert.match(html, /href="\/artiklar\/varfor-blir-jag-sa-arg"/);
-  assert.equal((index.match(/class="article-card"/g) || []).length, 2);
+  assert.equal((index.match(/class="article-card"/g) || []).length, 4);
   assert.ok(sitemap.includes(`https://hypnomarck.se${route}`));
   const angerRoute = '/artiklar/varfor-blir-jag-sa-arg';
   const anger = await readFile(new URL(`../dist${angerRoute}.html`, import.meta.url), 'utf8');
@@ -50,7 +50,21 @@ test('only approved articles are generated, linked and listed in the sitemap', a
   assert.doesNotMatch(anger, /När behöver jag söka annan hjälp|Om ilskan är ny, mycket stark/);
   assert.ok(index.includes(angerRoute));
   assert.ok(sitemap.includes(angerRoute));
-  for (const slug of ['kanner-mig-nere', 'jag-vet-inte-vad-jag-vill-med-mitt-liv', 'fungerar-terapi-online', 'vanliga-fragor-om-hypnos']) {
+  const onlineRoute = '/artiklar/fungerar-terapi-online';
+  const online = await readFile(new URL(`../dist${onlineRoute}.html`, import.meta.url), 'utf8');
+  assert.match(online, /Fungerar hypnoterapi online\? Fördelar, nackdelar och hur du förbereder dig/);
+  assert.match(online, /65 procent fick en tydlig minskning/);
+  assert.doesNotMatch(online, /inklusive samtalet före och efter hypnosen|I en mindre studie/);
+  assert.match(online, /href="\/hypnoterapi-online"/);
+  const faqRoute = '/artiklar/vanliga-fragor-om-hypnos';
+  const faq = await readFile(new URL(`../dist${faqRoute}.html`, import.meta.url), 'utf8');
+  assert.match(faq, /det som pågår under ytan/);
+  assert.match(faq, /Fungerar hypnos, och finns det forskning\?/);
+  for (const route of [onlineRoute, faqRoute]) {
+    assert.ok(index.includes(route), route);
+    assert.ok(sitemap.includes(route), route);
+  }
+  for (const slug of ['kanner-mig-nere', 'jag-vet-inte-vad-jag-vill-med-mitt-liv']) {
     const path = `/artiklar/${slug}`;
     await assert.rejects(readFile(new URL(`../dist${path}.html`, import.meta.url)), {code:'ENOENT'});
     assert.ok(!index.includes(path), path);
