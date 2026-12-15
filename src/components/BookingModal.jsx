@@ -94,7 +94,7 @@ export default function BookingModal({ open, onClose }) {
         <p className="mt-6 text-base">Med vänlig hälsning<br />Johannes Stenmarck – Hypnomarck</p>
         <button className="button" type="button" onClick={onClose}>Stäng</button>
       </div> : <>
-        <p className="text-stone-600 mb-6 leading-relaxed">Lämna namn och e-post så återkommer jag personligen via e-post med förslag på tid. Konsultationen är kostnadsfri och tar cirka 30 minuter. En förfrågan är inte en bekräftad bokning.</p>
+        <p className="text-stone-600 mb-6 leading-relaxed">Lämna namn och e-post så återkommer jag personligen via e-post med förslag på tid. Konsultationen är kostnadsfri och tar ca 30 minuter. En förfrågan är inte en bekräftad bokning.</p>
         <form className="space-y-4" onSubmit={handleSubmit}>
           {error && <p className="booking-form-error text-red-600 text-sm text-center" role="alert">{error}</p>}
           <div>

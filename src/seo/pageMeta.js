@@ -9,7 +9,7 @@ export const PAGE_SEO = {
   session: {path:'/sa-gar-en-session-till',title:'Så går en hypnoterapisession till | Hypnomarck',description:'Så går en session med Johannes Stenmarck till. Läs om sessionens fyra delar och paketets fyra sessioner, med ett gemensamt mål och uppföljning.'},
   coaching: {path:'/coaching',title:'Coaching och mental träning | Johannes Stenmarck',description:'Utforska invanda mönster och det du vill ge mer plats åt. Coaching och mental träning med Johannes Stenmarck.'},
   how: {path:'/sa-gar-det-till',title:'Så går våra möten till | Hypnomarck',description:'Från en gratis konsultation till individuella sessioner, egen övning och uppföljning. Så arbetar Johannes Stenmarck.'},
-  prices: {path:'/priser',title:'Sessioner och priser | Hypnomarck',description:'Kostnadsfri konsultation på 30 minuter. Enskild session 2 500 kr eller Transformationsprogram 10 000 kr, inklusive moms. Se innehåll och uppföljning.'},
+  prices: {path:'/priser',title:'Sessioner och priser | Hypnomarck',description:'Kostnadsfri konsultation på ca 30 minuter. Enskild session 2 500 kr eller Transformationsprogram 10 000 kr, inklusive moms. Se innehåll och uppföljning.'},
   questions: {path:'/fragor',title:'Vanliga frågor om våra möten | Hypnomarck',description:'Svar om hypnos, konsultation, egna val och möten online med Johannes Stenmarck.'},
   contact: {path:'/kontakt',title:'Kontakt och gratis konsultation | Hypnomarck',description:'Kontakta Johannes Stenmarck. Kostnadsfri konsultation, e-post och tider. Hypnoterapi och coaching.'},
   privacy: {path:'/integritet',title:'Integritetspolicy och cookies | Hypnomarck',description:'Så hanterar Johannes Stenmarck dina kontaktuppgifter, bokningsförfrågningar, cookies och valfri statistik. Läs om dina rättigheter.'},
@@ -26,7 +26,7 @@ export const PAGE_SEO = {
   online: {
     path: "/hypnoterapi-online",
     title: "Hypnoterapi online – upplägg och konsultation | Hypnomarck",
-    description: "Så går hypnoterapi online med Johannes Stenmarck till. Läs om videosamtal, sessioner och förberedelser. Börja med en gratis konsultation på cirka 30 minuter.",
+    description: "Så går hypnoterapi online med Johannes Stenmarck till. Läs om videosamtal, sessioner och förberedelser. Börja med en gratis konsultation på ca 30 minuter.",
   },
   home: {
     path: "/",
