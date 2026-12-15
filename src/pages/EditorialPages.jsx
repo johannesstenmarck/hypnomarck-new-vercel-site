@@ -5,6 +5,7 @@ import ClientTestimonials from '../components/ClientTestimonials.jsx';
 import { PAGE_SEO } from '../seo/pageMeta.js';
 import { offers, availability } from '../content/practice.js';
 import { getProfileJsonLd } from '../seo/homeJsonLd.js';
+import { getFaqJsonLd } from '../seo/faqJsonLd.js';
 
 function PageIntro({eyebrow,title,children}){return <header className="page-intro"><div className="container"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{children&&<div className="lead">{children}</div>}</div></header>;}
 
@@ -43,7 +44,7 @@ export function AboutPage(){return <>
    <p>Vi följer upp hur arbetet märks i din vardag.</p>
    <p><Link to="/sa-gar-en-session-till">Så går en session till.</Link></p>
   </section>
-  <h2>Utbildning.</h2><p>Jag är certifierad inom Trancemorf Hypnoterapi, utbildad av Dan och Sara Ahtola på Ahtola Vision.</p>
+  <h2>Utbildning.</h2><p>Jag är certifierad inom Trancemorf Hypnoterapi, utbildad av Dan och Sara Ahtola på Ahtola Vision.</p><p>Jag har också varit gäst i Dans podd <a href="https://open.spotify.com/episode/0PySdakOS4HjqPzGCYF0WR">1-2-3 Öppna ögonen</a>, där vi pratade om narrativ i hypnoterapin.</p>
   <ClientTestimonials/>
  </div></div></article><ConsultationBand heading={<>Ett första samtal.<br/>30 minuter, kostnadsfritt.</>}/>
  </>;}
@@ -118,6 +119,6 @@ const questions=[
  ['Hur snabbt kan jag förvänta mig en förändring?','Det är olika för alla. Jag kan inte lova ett visst resultat eller hur snabbt en förändring sker. Det du gör mellan träffarna, och hur aktivt du är med i arbetet, spelar stor roll. Många märker ändå en tydlig positiv skillnad efter 4–6 sessioner.'],
  ['Passar ditt arbetssätt det jag behöver?','Det pratar vi om under konsultationen. Mitt arbete gäller hypnoterapi, coaching och personlig utveckling och ersätter inte psykiatrisk eller medicinsk vård. Om du behöver annan hjälp än den jag kan ge säger jag det, och tipsar om en vårdgivare eller någon annan som passar bättre.']
 ];
-export function QuestionsPage(){return <><Seo {...PAGE_SEO.questions}/><PageIntro eyebrow="Vanliga frågor" title={<>Det finns plats<br/>för dina frågor.</>}><p>Du behöver inte förstå allt om hypnos innan vi hörs. Här är några svar att börja med.</p></PageIntro><article className="page-content"><div className="container"><div className="reading-width faq-list">{questions.map(([question,answer])=><details className="reading-details" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></div></article><ConsultationBand/></>;}
+export function QuestionsPage(){return <><Seo {...PAGE_SEO.questions} jsonLd={[getFaqJsonLd(PAGE_SEO.questions.path,questions)]}/><PageIntro eyebrow="Vanliga frågor" title={<>Det finns plats<br/>för dina frågor.</>}><p>Du behöver inte förstå allt om hypnos innan vi hörs. Här är några svar att börja med.</p></PageIntro><article className="page-content"><div className="container"><div className="reading-width faq-list">{questions.map(([question,answer])=><details className="reading-details" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></div></article><ConsultationBand/></>;}
 
 export function ContactPage(){return <><Seo {...PAGE_SEO.contact}/><PageIntro eyebrow="Kontakt" title={<>Du är välkommen<br/>att höra av dig.</>}><p>Vi kan börja med ett samtal och se vad som tar form där.</p></PageIntro><article className="page-content"><div className="container contact-details"><div><h2>Ett första samtal.</h2><p>Konsultationen är gratis och tar 30 minuter. Jag föredrar telefon för det första samtalet; Google Meet finns som alternativ.</p><p>Lämna en förfrågan så återkommer jag via e-post med förslag på en tid. Du behöver inte beskriva allt i förväg.</p><Link className="button" to="/boka">Boka gratis konsultation</Link></div><div><h2>Kontakt och tider.</h2><p><a href="mailto:info@hypnomarck.se">info@hypnomarck.se</a></p><p>{availability}</p><p><a href="https://www.instagram.com/hypnomarck/" target="_blank" rel="noreferrer">Följ Hypnomarck på Instagram</a></p></div></div></article></>;}

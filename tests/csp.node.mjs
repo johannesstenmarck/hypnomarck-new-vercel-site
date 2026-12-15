@@ -60,6 +60,9 @@ test('only approved articles are generated, linked and listed in the sitemap', a
   const faq = await readFile(new URL(`../dist${faqRoute}.html`, import.meta.url), 'utf8');
   assert.match(faq, /det som pågår under ytan/);
   assert.match(faq, /Fungerar hypnos, och finns det forskning\?/);
+  assert.match(faq, /"@type":"FAQPage"/);
+  assert.match(await readFile(new URL('../dist/fragor.html', import.meta.url), 'utf8'), /"@type":"FAQPage"/);
+  assert.doesNotMatch(anger, /FAQPage/);
   for (const route of [onlineRoute, faqRoute]) {
     assert.ok(index.includes(route), route);
     assert.ok(sitemap.includes(route), route);
