@@ -40,7 +40,7 @@ export function getHomeJsonLd() {
         sameAs: ["https://www.instagram.com/hypnomarck/"],
         hasCredential: {
           "@type": "EducationalOccupationalCredential",
-          name: "Trancemorf Hypnoterapi",
+          name: "TranceMorf Hypnoterapi",
           credentialCategory: "Certifiering",
           recognizedBy: { "@type": "Organization", name: "Ahtola Vision" }
         }

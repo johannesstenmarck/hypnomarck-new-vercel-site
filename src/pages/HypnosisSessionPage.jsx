@@ -54,7 +54,7 @@ export default function HypnosisSessionPage() {
 
       <section id="fyra-sessioner">
         <h2>Paketets fyra sessioner.</h2>
-        <p>Transformationsprogrammet följer Trancemorf-metoden av Dan och Sara Ahtola. Det består av fyra sessioner på 90 minuter som bygger på varandra. Alla fyra utgår från samma mål, och varje session tar sig an en ny del av arbetet.</p>
+        <p>Transformationsprogrammet följer TranceMorf-metoden av Dan och Sara Ahtola. Det består av fyra sessioner på 90 minuter som bygger på varandra. Alla fyra utgår från samma mål, och varje session tar sig an en ny del av arbetet.</p>
 
         <h3>Session 1: Förstå mönstret.</h3>
         <p>Vi undersöker det återkommande mönstret och vilken uppgift mönstret har haft. Vi arbetar med att ge det en ny uppgift som stämmer bättre med det du behöver och vill i ditt liv i dag.</p>
@@ -77,7 +77,7 @@ export default function HypnosisSessionPage() {
       <section>
         <h2>Mellan våra möten.</h2>
         <p>Du får förinspelade sessioner på ungefär 20–30 minuter för egen övning. De ger dig möjlighet att fördjupa och stärka det vi arbetat med. Inspelningarna kan också användas efter att vi har avslutat arbetet tillsammans.</p>
-        <p>När du har gått igenom Trancemorf-metoden kan du använda inspelningarna och din nyvunna förmåga att arbeta i hypnos för att fortsätta utforska och förändra andra saker i ditt liv som du vill arbeta med.</p>
+        <p>När du har gått igenom TranceMorf-metoden kan du använda inspelningarna och din nyvunna förmåga att arbeta i hypnos för att fortsätta utforska och förändra andra saker i ditt liv som du vill arbeta med.</p>
         <p>När vi ses igen pratar vi om hur det fungerar för dig. Om en gammal reaktion återkommer undersöker vi vad som fortfarande behöver uppmärksamhet och vad som behöver stärkas. Mellan träffarna kan du ställa frågor via e-post om sessionen och din process.</p>
         <details className="reading-details"><summary>Att lyssna på inspelningarna</summary><p>Välj en lugn plats där du kan vara ostörd. Lyssna när du kan ägna dig åt guidningen fullt ut, aldrig när du kör eller gör något som kräver din uppmärksamhet.</p></details>
       </section>

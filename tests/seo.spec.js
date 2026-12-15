@@ -45,7 +45,7 @@ test("all public pages expose unique content and metadata without JavaScript", a
       expect(contents.has(content), `Duplicate page content at ${path}`).toBe(false);
       contents.add(content);
       if (path === "/om-mig") {
-        await expect(page.getByText("Jag är certifierad inom Trancemorf Hypnoterapi, utbildad av Dan och Sara Ahtola på Ahtola Vision.", { exact: true })).toBeVisible();
+        await expect(page.getByText("Jag är certifierad inom TranceMorf Hypnoterapi, utbildad av Dan och Sara Ahtola på Ahtola Vision.", { exact: true })).toBeVisible();
       }
     }
   } finally {
