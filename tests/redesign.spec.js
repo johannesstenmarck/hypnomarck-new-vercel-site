@@ -38,7 +38,7 @@ test('QR entry survives refresh and reopens after closing on the same URL', asyn
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const trigger = page.getByRole('link', {name:'Boka konsultation', exact:true});
+  const trigger = page.getByRole('link', {name:'Boka gratis konsultation', exact:true});
   await trigger.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Namn *', {exact:true}).press('Shift+Tab');

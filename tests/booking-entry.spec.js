@@ -74,7 +74,7 @@ test("normal booking links remain closed initially and use the same form", async
     await page.getByLabel("Namn *", { exact: true }).fill("Tillfällig testtext");
     await close(page);
     await expect(heading(page)).toHaveCount(0);
-    await page.getByRole("link", { name: "Boka konsultation", exact: true }).click();
+    await page.getByRole("link", { name: "Boka gratis konsultation", exact: true }).click();
     await expect(heading(page)).toBeVisible();
     await expect(page.getByLabel("Namn *", { exact: true })).toHaveValue("");
   }
