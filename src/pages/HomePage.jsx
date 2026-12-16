@@ -4,6 +4,7 @@ import { PAGE_SEO } from '../seo/pageMeta.js';
 import { getHomeJsonLd } from '../seo/homeJsonLd.js';
 import ConsultationBand from '../components/ConsultationBand.jsx';
 import ClientTestimonials from '../components/ClientTestimonials.jsx';
+import IntroVideo from '../components/IntroVideo.jsx';
 
 export default function HomePage(){return <>
  <Seo {...PAGE_SEO.home} jsonLd={[getHomeJsonLd()]}/>
@@ -17,4 +18,5 @@ export default function HomePage(){return <>
  <ConsultationBand/>
  <section className="home-about"><div className="container about-grid"><figure><img src="/images/johannes-forest.jpg" alt="Johannes i skogen" width="2395" height="3594" loading="lazy"/></figure><div><p className="eyebrow">Om mig</p><h2>Du behöver inte ha<br/>alla ord på plats.</h2><p>Hos mig får det finnas plats för både det du kan sätta ord på och det som behöver lite mer tid. Vi börjar där du är.</p><p>Jag har varit skådespelare i över 20 år och länge fascinerats av människans inre. Min egen erfarenhet av hypnos blev en vändpunkt och början på vägen till det här arbetet.</p><p>Jag lyssnar, ställer frågor och anpassar guidningen efter dig. Du får känna efter, säga nej och påverka det vi gör tillsammans.</p><Link className="button button-outline" to="/om-mig">Mer om Johannes</Link></div></div></section>
  <section className="page-content home-testimonials" id="omdomen"><div className="container"><div className="reading-width"><ClientTestimonials/></div></div></section>
+ <IntroVideo/>
  </>;}
