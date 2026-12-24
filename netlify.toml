@@ -23,6 +23,12 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/artiklar/prestationsangest-pa-"
+  to = "/artiklar/prestationsangest-pa-jobbet"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
