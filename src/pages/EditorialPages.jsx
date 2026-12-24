@@ -61,12 +61,14 @@ export function HypnosisPage(){return <>
    <p>Frågan kommer till just dig på mötet. Du kan det här, men plötsligt känns huvudet tomt. Kinderna hettar och hjärtslagen tar över. Du svarar kort för att få det överstökat, även om du egentligen hade velat sträcka på dig och dela med dig av dina tankar.</p>
    <p>Eller så har du tagit steget att visa dig och det du kan. Du ska hålla en presentation, ett föredrag eller en workshop. Men när det är dags är det som att glädjen försvinner och panik och stress tar dess plats.</p>
    <p>Eller så är det de små mötena med kollegor som blir svåra. ”De tycker säkert att jag är konstig.” Du drar dig undan och känner dig sedan ännu mer ensam. Som om hela du aldrig riktigt får plats.</p>
+   <p><Link className="text-link" to="/scenskrack">Läs mer om scenskräck</Link>.</p>
    <h3>När rädslan börjar bestämma.</h3>
-   <p>Du vill följa med på resan, men flygrädslan får dig att tveka. Eller så tar rädslan för att kräkas, emetofobi, allt större plats i hur du planerar din vardag. Torgskräck kan göra att du undviker platser där det känns svårt att ta sig undan. Till slut blir det rädslan som avgör vart du går och vad du tackar nej till. Vad skulle du vilja kunna göra om rädslan fick mindre inflytande över dina val?</p>
+   <p>Du vill följa med på resan, men flygrädslan får dig att tveka. Eller så tar rädslan för att kräkas, <Link to="/emetofobi">emetofobi</Link>, allt större plats i hur du planerar din vardag. Torgskräck kan göra att du undviker platser där det känns svårt att ta sig undan. Till slut blir det rädslan som avgör vart du går och vad du tackar nej till. Vad skulle du vilja kunna göra om rädslan fick mindre inflytande över dina val?</p>
    <h3>När det aldrig känns riktigt klart.</h3>
    <p>Du har fått jobbet, blivit befordrad eller skapat något du länge velat göra. Ändå tänker du att du nog bara hade tur. Nu tror andra på dig, och plötsligt känns det som om du måste kunna allt redan.</p>
    <p>Kanske går all ledig tid åt till att putsa på något som skulle ha kunnat visas upp för länge sedan. Eller så fyller du dagen med kaffe, scrollande och annat som också känns viktigt, medan det du verkligen vill göra ligger kvar.</p>
    <p>Vad skulle du vilja ge en chans om du inte först behövde känna dig helt redo?</p>
+   <p><Link className="text-link" to="/prokrastinering-sjalvtvivel-freeze">Läs mer om prokrastinering, självtvivel och freeze</Link>.</p>
   </section>
   <section>
    <h2>Att kunna stanna kvar, med mer utrymme inombords.</h2>

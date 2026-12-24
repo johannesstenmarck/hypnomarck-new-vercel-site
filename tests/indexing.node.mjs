@@ -13,9 +13,12 @@ const redirects = [...config.matchAll(/\[\[redirects\]\]([\s\S]*?)(?=\n\[|$)/g)]
   status: Number(block.match(/status\s*=\s*(\d+)/)?.[1]),
 }));
 
-test('duplicate address permanently redirects to an indexable page without a redirect chain', async () => {
+test('previous addresses permanently redirect to indexable pages without redirect chains', async () => {
   assert.deepEqual(redirects.find(rule => rule.from === '/sa-gar-det-till'), {
     from: '/sa-gar-det-till', to: '/hypnoterapi-online', status: 301,
+  });
+  assert.deepEqual(redirects.find(rule => rule.from === '/artiklar/prestationsangest-pa-'), {
+    from: '/artiklar/prestationsangest-pa-', to: '/artiklar/prestationsangest-pa-jobbet', status: 301,
   });
   for (const {from, to, status} of redirects) {
     assert.ok([301, 308].includes(status), `${from}: permanent content redirect`);
@@ -23,6 +26,7 @@ test('duplicate address permanently redirects to an indexable page without a red
     assert.ok(!canonicalPaths.has(from), `${from}: redirect is excluded from canonical routes`);
     assert.ok(!sitemap.includes(`https://hypnomarck.se${from}</loc>`), `${from}: excluded from sitemap`);
     await access(builtFile(to));
+    await assert.rejects(access(builtFile(from)), {code:'ENOENT'});
   }
   await assert.rejects(access(builtFile('/sa-gar-det-till')), {code:'ENOENT'});
 });
@@ -36,6 +40,22 @@ test('published internal page links point directly to existing pages', async () 
       assert.ok(canonicalPaths.has(url.pathname) || url.pathname === '/boka', `${path}: broken or indirect link ${href}`);
     }
   }
+});
+
+test('every canonical page is reachable through ordinary internal links from home', async () => {
+  const pending = ['/'];
+  const visited = new Set();
+  while (pending.length) {
+    const path = pending.shift();
+    if (visited.has(path)) continue;
+    visited.add(path);
+    const html = await readFile(builtFile(path), 'utf8');
+    for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+      const url = new URL(href.replaceAll('&amp;', '&'), `https://hypnomarck.se${path}`);
+      if (url.origin === 'https://hypnomarck.se' && canonicalPaths.has(url.pathname) && !visited.has(url.pathname)) pending.push(url.pathname);
+    }
+  }
+  assert.deepEqual([...canonicalPaths].filter(path => !visited.has(path)), [], 'No canonical page should depend on sitemap discovery alone');
 });
 
 test('withdrawn articles stay withdrawn without a dangling redirect or a home-page fallback', async () => {
