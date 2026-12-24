@@ -94,8 +94,8 @@ export function CoachingPage(){return <>
  </div></div></article><ConsultationBand/>
  </>;}
 
-export function HowPage({online=false}){return <>
- <Seo {...(online?PAGE_SEO.online:PAGE_SEO.how)}/><PageIntro eyebrow="Så går det till" title={<>Vi börjar med<br/>ett samtal.</>}><p>Du får berätta vad du funderar på, ställa frågor och känna efter om jag är rätt person för dig.</p></PageIntro>
+export function HowPage(){return <>
+ <Seo {...PAGE_SEO.online}/><PageIntro eyebrow="Så går det till" title={<>Vi börjar med<br/>ett samtal.</>}><p>Du får berätta vad du funderar på, ställa frågor och känna efter om jag är rätt person för dig.</p></PageIntro>
  <article className="page-content"><div className="container"><div className="reading-width">
   <section id="forsta-samtalet"><h2>Den första kontakten.</h2><p>Du skickar en kontaktförfrågan. En automatisk mottagningsbekräftelse visar att den kommit fram. Sedan återkommer jag personligen via e-post med förslag på tid för konsultationen. En förfrågan är inte en bekräftad bokning.</p><p>Konsultationen är gratis och tar ca 30 minuter. Jag föredrar telefon för det första samtalet; Google Meet finns som alternativ. Vi fastställer vad du vill ha hjälp med, hur problemet märks i din vardag och hur du vill att det ska vara i stället. Vi kommer överens om ett mål och hur vi ska märka att vi nått dit.</p><p>{availability}</p><p>Om vi bestämmer oss för att arbeta tillsammans kan vi boka den första sessionen direkt. Behöver vi mer tid att hitta en tid fortsätter vi via e-post.</p></section>
   <section><h2>Under våra möten.</h2><p>Varje session är 90 minuter. Vi utgår från målet vi satt under konsultationen. Avstämningen inför session 2–4 visar hur arbetet märks i de situationer vi vill förändra och vad nästa steg blir.</p><p>Paketets fyra sessioner bygger på varandra enligt TranceMorf-metoden. <Link to="/sa-gar-en-session-till#fyra-sessioner">Här kan du läsa hur förloppet är uppbyggt.</Link></p><p>Du kan behålla privata detaljer för dig själv. Jag anpassar guidningen efter dig och du får säga nej, byta riktning, pausa eller avsluta.</p></section>

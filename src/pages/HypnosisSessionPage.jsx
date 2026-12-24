@@ -16,7 +16,7 @@ export default function HypnosisSessionPage() {
     <article className="page-content"><div className="container"><div className="reading-width">
       <section>
         <h2>Innan vi ses.</h2>
-        <p>Före den första sessionen har vi en kostnadsfri konsultation på ca 30 minuter. Där pratar vi om vad du vill ha hjälp med och känner efter om vi ska arbeta tillsammans. <Link to="/sa-gar-det-till#forsta-samtalet">Här kan du läsa om konsultationen och den första kontakten.</Link></p>
+        <p>Före den första sessionen har vi en kostnadsfri konsultation på ca 30 minuter. Där pratar vi om vad du vill ha hjälp med och känner efter om vi ska arbeta tillsammans. <Link to="/hypnoterapi-online#forsta-samtalet">Här kan du läsa om konsultationen och den första kontakten.</Link></p>
         <p>Du behöver inte ha hela din livshistoria klar eller veta varför du reagerar som du gör. Det räcker att vi börjar med det du märker av i ditt liv och det du skulle vilja förändra.</p>
         <p>Inför videosamtalet väljer du en lugn plats där du kan sitta eller ligga bekvämt och vara ostörd. Kontrollera ljud, kamera och uppkoppling. Hör av dig om du är osäker på tekniken.</p>
         <p>Om du är ovan vid hypnos eller meditation, lyssna på <a href="#introduktion">introduktionen längre ned på sidan</a> 1–2 gånger före vår första session. Då har du bekantat dig med min röst och övat på att rikta uppmärksamheten inåt.</p>

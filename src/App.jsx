@@ -13,9 +13,9 @@ import ScenskrackPage from "./pages/ScenskrackPage.jsx";
 import { ArticlesPage, ArticlePage } from './pages/ArticlesPage.jsx';
 import { articles } from './content/articles.js';
 
-function PreviousLowMoodAddress() {
+function PreviousHowAddress() {
   const { search, hash } = useLocation();
-  return <Navigate to={`/artiklar/kanner-mig-nere${search}${hash}`} replace />;
+  return <Navigate to={`/hypnoterapi-online${search}${hash}`} replace />;
 }
 
 export default function App() {
@@ -27,14 +27,13 @@ export default function App() {
           <Route path="scenskrack" element={<div className="legacy-page"><ScenskrackPage /></div>} />
           <Route index element={<HomePage />} />
           <Route path="artiklar" element={<ArticlesPage />} />
-          <Route path="artiklar/kanner-mig-lag-utan-anledning" element={<PreviousLowMoodAddress />} />
           {articles.map(article => <Route key={article.id} path={article.path.slice(1)} element={<ArticlePage article={article} />} />)}
           <Route path="boka" element={<HomePage />} />
           <Route path="om-hypnos" element={<HypnosisPage />} />
           <Route path="sa-gar-en-session-till" element={<HypnosisSessionPage />} />
           <Route path="om-mig" element={<AboutPage />} />
-          <Route path="hypnoterapi-online" element={<HowPage online />} />
-          <Route path="sa-gar-det-till" element={<HowPage />} />
+          <Route path="hypnoterapi-online" element={<HowPage />} />
+          <Route path="sa-gar-det-till" element={<PreviousHowAddress />} />
           <Route path="coaching" element={<CoachingPage />} />
           <Route path="priser" element={<PricesPage />} />
           <Route path="fragor" element={<QuestionsPage />} />
