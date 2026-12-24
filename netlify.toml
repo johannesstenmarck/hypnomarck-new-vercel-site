@@ -18,8 +18,8 @@
   pretty_urls = true
 
 [[redirects]]
-  from = "/artiklar/kanner-mig-lag-utan-anledning"
-  to = "/artiklar/kanner-mig-nere"
+  from = "/sa-gar-det-till"
+  to = "/hypnoterapi-online"
   status = 301
   force = true
 

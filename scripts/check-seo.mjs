@@ -45,6 +45,7 @@ function checkStructuredData(html, path) {
   }
 }
 
+const mainContents = new Map();
 for (const { path, title } of Object.values(PAGE_SEO)) {
   const html = await readFile(`dist/${path === "/" ? "index" : path.slice(1)}.html`, "utf8");
   assert.equal((html.match(/<title[ >]/g) || []).length, 1, `${path}: one title`);
@@ -52,6 +53,11 @@ for (const { path, title } of Object.values(PAGE_SEO)) {
   assert.equal((html.match(/name="description"/g) || []).length, 1, `${path}: one description`);
   assert.ok(html.includes(`href="https://hypnomarck.se${path}"`), `${path}: canonical`);
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${path}: readable content without JS`);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main, `${path}: main content exists`);
+  const text = main.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  assert.ok(!mainContents.has(text), `${path}: duplicate content also published at ${mainContents.get(text)}`);
+  mainContents.set(text, path);
   assert.ok(html.includes("Johannes Stenmarck"), `${path}: identity`);
   assert.ok(!/<iframe[^>]+src="https:\/\/(www\.)?youtube\.com\//.test(html), `${path}: YouTube uses privacy-enhanced mode`);
   assert.ok(!html.includes('ssrc="'), `${path}: valid iframe source`);
